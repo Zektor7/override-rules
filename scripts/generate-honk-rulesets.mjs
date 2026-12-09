@@ -1,9 +1,9 @@
 /**
- * 从 `ruleset/*.list` 生成 `src/generated/honk-rulesets.ts`。
+ * 从 `ruleset/*.list` 生成 `generated/honk-rulesets.ts`。
  *
  * honk 覆写跑在 Sub-Store 里、没有文件系统访问；而 honk 又不支持 rule-provider，
  * 所以项目自维护的 `.list` 只能编译期内联到 JS bundle 里。本脚本是这条链的入口：
- * 读文件 → 转义 → 写 TypeScript 模块 → 由 `src/main-honk.ts` 直接 import。
+ * 读文件 → 转义 → 写 TypeScript 模块 → 由 `main-honk.ts` 直接 import。
  *
  * 修改 `ruleset/*.list` 后请重跑 `npm run generate:honk-rulesets` 或直接 `npm run build`
  * （`prebuild` 钩子已经把它挂在 build 前面）；生成文件已提交到 git，方便 `npm test`
@@ -19,7 +19,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const BASE_DIR = path.resolve(__dirname, "..");
 const RULESET_DIR = path.join(BASE_DIR, "ruleset");
-const OUTPUT_FILE = path.join(BASE_DIR, "src", "generated", "honk-rulesets.ts");
+const OUTPUT_FILE = path.join(BASE_DIR, "generated", "honk-rulesets.ts");
 
 /** 与 `scripts/honk_generator`（已废弃）保持同步：项目自维护、可以内联的 ruleset 键。 */
 const OWNED_RULESETS = [

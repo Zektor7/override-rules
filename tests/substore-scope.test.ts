@@ -14,7 +14,7 @@ import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 /** 构建与发布产物完全一致的 bundle（IIFE，无外部依赖）。 */
 async function buildBundle(): Promise<string> {
     const result = await esbuild.build({
-        entryPoints: ["src/main-honk.ts"],
+        entryPoints: ["main-honk.ts"],
         bundle: true,
         format: "iife",
         platform: "neutral",

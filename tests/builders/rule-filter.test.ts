@@ -6,8 +6,8 @@ import {
     filterRuleSetsByRules,
     getActiveProxyGroupNames,
     shouldKeepRule,
-} from "../../src/builders/rule-filter";
-import type { ProxyGroup } from "../../src/types/proxy";
+} from "../../builders/rule-filter";
+import type { ProxyGroup } from "../../types/proxy";
 
 describe("shouldKeepRule", () => {
     it("基础规则始终保留", () => {

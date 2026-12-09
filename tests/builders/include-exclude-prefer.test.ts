@@ -1,15 +1,15 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { analyzeNodes } from "../../src/analysis/classify";
-import { buildFeatureFlags } from "../../src/args/parse";
-import { assembleConfig } from "../../src/builders/config";
-import { buildProxyGroups } from "../../src/builders/proxy-groups";
-import { buildBaseLists } from "../../src/builders/selectors";
-import { PROXY_GROUPS } from "../../src/catalog/group-names";
-import type { ScriptArgs } from "../../src/types/args";
-import type { ClashConfig } from "../../src/types/clash";
-import type { ProxyGroup } from "../../src/types/proxy";
+import { analyzeNodes } from "../../analysis/classify";
+import { buildFeatureFlags } from "../../args/parse";
+import { assembleConfig } from "../../builders/assemble";
+import { buildProxyGroups } from "../../builders/proxy-groups";
+import { buildBaseLists } from "../../builders/base-lists";
+import { PROXY_GROUPS } from "../../data/group-names";
+import type { ScriptArgs } from "../../types/args";
+import type { ClashConfig } from "../../types/clash";
+import type { ProxyGroup } from "../../types/proxy";
 
 /** 与 `config.test.ts` 相同的组装流程，额外接通本 Fork 的 `include` / `exclude` / `prefer` 参数。 */
 function run(args: ScriptArgs, config: ClashConfig): ClashConfig {

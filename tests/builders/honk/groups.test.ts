@@ -1,19 +1,19 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { analyzeNodes } from "../../../src/analysis/classify";
-import { buildFeatureFlags } from "../../../src/args/parse";
-import { buildHonkRuntimeOptions } from "../../../src/args/honk-parse";
+import { analyzeNodes } from "../../../analysis/classify";
+import { buildFeatureFlags } from "../../../args/parse";
+import { buildHonkRuntimeOptions } from "../../../args/honk-parse";
 import {
     buildHonkGroupSpecs,
     buildHonkGroups,
     collectHonkTargets,
-} from "../../../src/builders/honk/groups";
-import { buildHonkClashRules } from "../../../src/builders/honk/rules";
-import { PROXY_GROUPS } from "../../../src/catalog/group-names";
-import type { HonkScriptArgs } from "../../../src/types/honk";
-import type { ScriptArgs } from "../../../src/types/args";
-import type { ProxyNode } from "../../../src/types/proxy";
+} from "../../../builders/honk/groups";
+import { buildHonkClashRules } from "../../../builders/honk/rules";
+import { PROXY_GROUPS } from "../../../data/group-names";
+import type { HonkScriptArgs } from "../../../types/honk";
+import type { ScriptArgs } from "../../../types/args";
+import type { ProxyNode } from "../../../types/proxy";
 
 type Args = ScriptArgs & HonkScriptArgs;
 

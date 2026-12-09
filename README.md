@@ -4,7 +4,7 @@
 
 [![](https://data.jsdelivr.com/v1/package/gh/powerfullz/override-rules/badge?style=rounded)](https://www.jsdelivr.com/package/gh/powerfullz/override-rules)
 
-本仓库为 Mihomo/Substore 设计，提供高效、灵活的覆写规则（**不建议用于 Stash**）。核心特色如下：
+本仓库为 Mihomo/Substore 设计，提供高效、灵活的覆写规则（**不建议用于 Stash**）。
 
 * 集成 [SukkaW/Surge](https://github.com/SukkaW/Surge)、[Cats-Team/AdRules](https://adrules.top/)、[秋风广告规则](https://awavenue.top/)、 [217heidai/adblockfilters](https://github.com/217heidai/adblockfilters) 等优质规则，兼容性强，覆盖面广。
 * 对于支持传入参数的客户端，如 SubStore，提供了如`adblock`、`grouptype`等多种参数，无须更改脚本文件即可通过传入参数改变脚本行为，随心定制输出。
@@ -90,6 +90,7 @@
 
 **说明：** 基础规则（私有IP、CN直连、MATCH）始终保留，无需指定。建议使用 `include` 时配合你的实际需求，避免加载过多不需要的规则。
 *   `adblock`：去广告规则（0=关闭，1=adrules.top，2=217heidai，3=AWAvenue，默认 3）
+*   `udp`：调整节点 UDP 参数（0=强制关闭，1=保持原样，2=强制开启，默认 1）[^udp]
 
 > **向后兼容**：旧的 `loadbalance` 参数仍然可用。当 `grouptype` 未指定时，`loadbalance=true` 等价于 `grouptype=2`，`loadbalance=false` 等价于 `grouptype=1`。
 
@@ -97,8 +98,9 @@
 
 [^quic]: 默认屏蔽了 QUIC 流量防止节点 UDP 性能不佳影响上网体验，如果确信节点质量良好，建议设置为 true。
 [^regex]: 默认情况下覆写脚本会直接把节点都筛选好，如果想让内核来筛（比如，你在 Clash Party 客户端里额外添加了自建节点，想直接通过正则表达式筛选进入配置文件）那就打开吧。展平模式下同样使用 `include-all`，并通过 `exclude-filter` 排除落地节点与 Tailscale 节点，避免链式代理形成循环，也避免 Tailscale 混入通用选择列表。
+[^udp]: 仅改写输出配置中各节点的 `udp` 字段，不改变分流规则：`quic=false`（默认）时仍会拦截 UDP 443 的 QUIC 流量，`udp=2` 不会绕过该规则。`udp=0` 会使依赖 UDP 的应用（如游戏、语音通话）无法经由代理传输；hysteria2、TUIC、WireGuard 等本身以 UDP 承载的协议通常忽略该字段，无法借此关闭其底层 UDP 传输。非法取值（如 `udp=4`、`udp=true`）回退为默认值 1。该参数仅对 JS 动态覆写生效：静态 YAML 产物不包含 `proxies`，不受其影响。
 
-说明：支持字符串 true/false 或 1/0；。注：预生成的 YAML 格式覆写（`yamls/` 目录）固定使用正则模式，不受此参数影响。
+说明：布尔参数支持字符串 true/false 或 1/0；`grouptype`、`adblock`、`udp` 为多态数字参数，只接受各自说明中的取值。注：预生成的 YAML 格式覆写（`yamls/` 目录）固定使用正则模式，不受 `regex` 参数影响。
 
 [^fn2]: 无特殊需求不要启用，否则会造成[移动设备异常耗电问题](https://github.com/vernesong/OpenClash/issues/2614)。
 

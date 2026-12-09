@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { analyzeNodes } from "../../../src/analysis/classify";
-import { buildFeatureFlags } from "../../../src/args/parse";
-import { buildHonkRuntimeOptions } from "../../../src/args/honk-parse";
-import { renderHonkConfig } from "../../../src/builders/honk/render";
-import type { HonkScriptArgs } from "../../../src/types/honk";
-import type { ScriptArgs } from "../../../src/types/args";
-import type { ProxyNode } from "../../../src/types/proxy";
+import { analyzeNodes } from "../../../analysis/classify";
+import { buildFeatureFlags } from "../../../args/parse";
+import { buildHonkRuntimeOptions } from "../../../args/honk-parse";
+import { renderHonkConfig } from "../../../builders/honk/render";
+import type { HonkScriptArgs } from "../../../types/honk";
+import type { ScriptArgs } from "../../../types/args";
+import type { ProxyNode } from "../../../types/proxy";
 
 type Args = ScriptArgs & HonkScriptArgs;
 

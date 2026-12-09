@@ -2,7 +2,7 @@
 
 本项目是一个 Mihomo/Clash 订阅覆写脚本。它拦截上游订阅配置中的代理节点，按落地/非落地、国家和地区进行多维度分类，并按照预设的规则与策略组将其重组为优化后的 Clash 配置——包含代理组、路由规则、DNS 及 TUN 支持。
 
-源码采用「声明式数据 / 纯构建逻辑 / 组装入口」三层结构：`catalog/` 存放可独立修改的数据，`builders/` 存放不持有状态的纯函数，`main.ts` 只做流程编排。
+源码按「声明式数据 / 代理组模板 / 纯构建逻辑 / 组装入口」分层：`data/` 存放可独立修改的数据，`templates/` 定义单个代理组的结构模板，`builders/` 存放不持有状态的纯函数，`main.ts` 只做流程编排。
 
 ---
 
@@ -18,17 +18,17 @@ flowchart TD
         RA["rawArgs (来自 $arguments)"]
     end
 
-    subgraph Args["2. 参数解析 (src/args)"]
+    subgraph Args["2. 参数解析 (args)"]
         RA --> BFF["buildFeatureFlags()"]
         BFF --> FF["FeatureFlags"]
     end
 
-    subgraph Parser["3. 节点多维度分类 (src/analysis)"]
+    subgraph Parser["3. 节点多维度分类 (analysis)"]
         CP --> AN["analyzeNodes()"]
         AN --> NA["NodeAnalysis<br/>(landing / countryNodes / lowCost / tailscale)"]
     end
 
-    subgraph Builders["4. 配置构建 (src/builders + src/catalog)"]
+    subgraph Builders["4. 配置构建 (builders + data)"]
         NA --> BBL["buildBaseLists()"]
         NA --> BPG["buildProxyGroups()"]
         FF --> BPG
@@ -37,7 +37,7 @@ flowchart TD
         BPG --> PG["proxy-groups"]
     end
 
-    subgraph Output["5. 最终组装 (src/main.ts + builders/config.ts)"]
+    subgraph Output["5. 最终组装 (main.ts + builders/assemble.ts)"]
         PG --> AC["assembleConfig()"]
         FF --> AC
         NA --> AC
@@ -51,10 +51,10 @@ flowchart TD
 | 阶段 | 核心模块 | 职责 |
 |------|----------|------|
 | 输入 | — | 上游订阅传入的代理节点列表 (`config.proxies`)、可继承的 `hosts`/DNS 字段与用户提供的 URL 覆写参数 (`$arguments`) |
-| 参数解析 | `src/args/` | 将原始字符串参数转换为类型安全的 `FeatureFlags` 对象；默认值集中在 `schema.ts` |
-| 节点分类 | `src/analysis/` | 将节点按落地/非落地、所属国家/地区、低价节点和 Tailscale 类型分类；按阈值提取活跃国家名称 |
-| 配置构建 | `src/builders/` + `src/catalog/` | 先生成基础代理选择列表 (`BaseLists`)，再按声明式目录生成服务组、条件组、国家/地区组和 Tailscale 组 |
-| 最终组装 | `src/main.ts` + `src/builders/config.ts` | 将原始节点、代理组、规则、Rule Provider、DNS、TUN、Geo 数据源及必要的上游字段拼装为最终 `ClashConfig` |
+| 参数解析 | `args/` | 将原始字符串参数转换为类型安全的 `FeatureFlags` 对象；默认值集中在 `schema.ts` |
+| 节点分类 | `analysis/` | 将节点按落地/非落地、所属国家/地区、低价节点和 Tailscale 类型分类；按阈值提取活跃国家名称 |
+| 配置构建 | `builders/` + `data/` | 先生成基础代理选择列表 (`BaseLists`)，再按声明式目录生成服务组、条件组、国家/地区组和 Tailscale 组 |
+| 最终组装 | `main.ts` + `builders/assemble.ts` | 将原始节点、代理组、规则、Rule Provider、DNS、TUN、Geo 数据源及必要的上游字段拼装为最终 `ClashConfig` |
 
 ---
 
@@ -62,46 +62,46 @@ flowchart TD
 
 | 文件 | 职责 | 关键导出 |
 |------|------|----------|
-| `src/main.ts` | 覆写脚本入口（banner、`globalThis.main` 契约、流程编排） | `main()` |
-| `src/types/args.ts` | 参数与功能开关类型 | `ScriptArgs`, `FeatureFlags`, `GroupType` |
-| `src/types/proxy.ts` | 代理节点、代理组、分类结果类型 | `ProxyNode`, `ProxyGroup`, `NodeAnalysis`, `GroupBuildContext` 等 |
-| `src/types/clash.ts` | Clash 配置结构类型 | `ClashConfig`, `DnsConfig`, `TunConfig`, `SnifferConfig`, `RuleProvider` |
-| `src/args/schema.ts` | URL 参数默认值的唯一来源 | `ARG_DEFAULTS` |
-| `src/args/parse.ts` | URL 参数解析与默认值回填 | `buildFeatureFlags()` |
-| `src/catalog/endpoints.ts` | CDN、自有仓库与测速端点 | `CDN_URL`, `PROJECT_URL`, `SPEEDTEST_URL` |
-| `src/catalog/dns.ts` | DNS 默认服务器与 fake-ip 过滤域名 | `DEFAULT_NAMESERVERS`, `DEFAULT_FALLBACK_DNS`, `FAKE_IP_FILTER` |
-| `src/catalog/icons.ts` | 代理组图标集中定义 | `ICONS` |
-| `src/catalog/group-names.ts` | 代理组名称与命名辅助 | `PROXY_GROUPS`, `NODE_SUFFIX`, `countryGroupName()` |
-| `src/catalog/countries.ts` | 国家/地区元数据；派生匹配正则 | `countriesMeta`, `countryRegexMap`, `countryExcludeRegexMap` |
-| `src/catalog/low-cost.ts` | 低倍率节点匹配器 | `LOW_COST_NODE_MATCHER` |
-| `src/catalog/service-groups.ts` | 服务代理组的声明式目录 | `serviceGroups` |
-| `src/catalog/rule-sets.ts` | Rule Provider 注册表（强类型键） | `ruleSets`, `RuleSetKey`, `ruleSet()` |
-| `src/analysis/classify.ts` | 节点多维度分类 | `analyzeNodes()` |
-| `src/analysis/active-countries.ts` | 地区阈值过滤与权重排序 | `getActiveCountryNames()` |
-| `src/analysis/prefer-nodes.ts` | `prefer` 优先节点正则匹配（Fork 扩展） | `collectPreferNodes()` |
-| `src/domain/proxy-group.ts` | 代理组构造工厂（字段顺序与空候选兜底集中管理） | `buildGroupByType()`, `selectGroup()`, `urlTestGroup()`, `fallbackGroup()` |
-| `src/builders/selectors.ts` | 各策略组的基础候选列表 | `buildBaseLists()` |
-| `src/builders/proxy-groups.ts` | 代理组组装（前置/服务/尾部/地区） | `buildProxyGroups()` |
-| `src/builders/rules.ts` | 路由规则构建 | `buildRules()` |
-| `src/builders/rule-filter.ts` | `include`/`exclude` 规则裁剪与代理组/规则集联动剔除（Fork 扩展） | `shouldKeepRule()`, `filterProxyGroupsByRules()`, `filterRuleSetsByRules()` |
-| `src/builders/rule-set` 引用 | 规则集名称受 `RuleSetKey` 约束，改名可编译期报错 | — |
-| `src/builders/dns.ts` | DNS 核心配置生成与上游字段合并 | `buildDns()` |
-| `src/builders/sniffer.ts` | 域名嗅探配置 | `snifferConfig` |
-| `src/builders/tun.ts` | TUN 模式配置 | `buildTunConfig()` |
-| `src/builders/full-config.ts` | `full=true` 时追加的完整内核参数 | `buildFullConfig()` |
-| `src/builders/geox.ts` | GeoIP/GeoSite/MMDB/ASN 数据源地址 | `geoxUrl` |
-| `src/builders/config.ts` | 最终配置组装（含 GLOBAL 组追加） | `assembleConfig()` |
-| `src/utils/primitives.ts` | 通用工具函数 | `buildList()`, `parseBool()`, `parseNumber()`, `isNotNull()` |
-| `src/utils/regex.ts` | 正则匹配工具 | `createCaseInsensitiveNodeMatcher()` |
-| `scripts/yaml_generator/generator.ts` | 静态 YAML 覆写文件生成器 | 穷举参数组合，生成 `yamls/` 目录下的 192 个 YAML 配置文件；支持 `LIMIT_COMBOS` 限制生成数量 |
-| `src/catalog/honk-groups.ts` | honk 输出专用的组名/策略/地区映射 | `HONK_GROUP_NAMES`, `HONK_POLICIES`, `toHonkName()`, `requireHonkName()`, `honkCountryName()` |
-| `src/types/honk.ts` | honk 构建层需要的类型 | `HonkScriptArgs`, `HonkFileContext`, `HonkRequestContext`, `HonkRuntimeOptions`, `HonkBuildContext`, `InlineRuleSetMap`, `HonkGroupSpec` |
-| `src/args/honk-schema.ts` | honk 独有参数的默认值 | `HONK_ARG_DEFAULTS` |
-| `src/args/honk-parse.ts` | honk 独有参数的解析 | `buildHonkRuntimeOptions()`；内部按「显式 subscription → 文件下载地址 → 基础地址+来源」解析订阅 URL |
-| `src/builders/honk/` | honk `config.dae` 文本构建层 | `filter.ts` 生成 filter 表达式；`groups/rules/dns.ts` 分段渲染；`render.ts` 拼装 banner + `include { system.dae }` + 四段策略；`script.ts` 共享生成逻辑；`file-scope.ts` Sub-Store 文件作用域胶水（读 `$content` → 写回 `$content`） |
-| `src/main-honk.ts` | honk 覆写的运行时入口（`convert-honk.js` / `convert-honk.min.js`） | Sub-Store 文件作用域入口 `applyFileScope()`；非 Sub-Store 环境才注册 `globalThis.main`；同时导出 `runHonkEntry()` 供测试直接调用 |
-| `src/generated/honk-rulesets.ts` | 自维护 `ruleset/*.list` 的编译期内联产物 | `INLINED_HONK_RULESETS`；由 `scripts/generate-honk-rulesets.mjs` 写入，已提交到 git |
-| `scripts/generate-honk-rulesets.mjs` | 将 `ruleset/*.list` 转写为 `src/generated/honk-rulesets.ts` | `npm run generate:honk-rulesets`；`npm run build` 会自动先跑一次 |
+| `main.ts` | 覆写脚本入口（banner、`globalThis.main` 契约、流程编排） | `main()` |
+| `types/args.ts` | 参数与功能开关类型 | `ScriptArgs`, `FeatureFlags`, `GroupType` |
+| `types/proxy.ts` | 代理节点、代理组、分类结果类型 | `ProxyNode`, `ProxyGroup`, `NodeAnalysis`, `GroupBuildContext` 等 |
+| `types/clash.ts` | Clash 配置结构类型 | `ClashConfig`, `DnsConfig`, `TunConfig`, `SnifferConfig`, `RuleProvider` |
+| `args/schema.ts` | URL 参数默认值的唯一来源 | `ARG_DEFAULTS` |
+| `args/parse.ts` | URL 参数解析与默认值回填 | `buildFeatureFlags()` |
+| `data/endpoints.ts` | CDN、自有仓库与测速端点 | `CDN_URL`, `PROJECT_URL`, `SPEEDTEST_URL` |
+| `data/dns.ts` | DNS 默认服务器与 fake-ip 过滤域名 | `DEFAULT_NAMESERVERS`, `DEFAULT_FALLBACK_DNS`, `FAKE_IP_FILTER` |
+| `data/icons.ts` | 代理组图标集中定义 | `ICONS` |
+| `data/group-names.ts` | 代理组名称与命名辅助 | `PROXY_GROUPS`, `NODE_SUFFIX`, `countryGroupName()` |
+| `data/countries.ts` | 国家/地区元数据；派生匹配正则 | `countriesMeta`, `countryRegexMap`, `countryExcludeRegexMap` |
+| `data/low-cost.ts` | 低倍率节点匹配器 | `LOW_COST_NODE_MATCHER` |
+| `data/service-groups.ts` | 服务代理组的声明式目录 | `serviceGroups` |
+| `data/rule-sets.ts` | Rule Provider 注册表（强类型键） | `ruleSets`, `RuleSetKey`, `ruleSet()` |
+| `analysis/classify.ts` | 节点多维度分类 | `analyzeNodes()` |
+| `analysis/active-countries.ts` | 地区阈值过滤与权重排序 | `getActiveCountryNames()` |
+| `analysis/prefer-nodes.ts` | `prefer` 优先节点正则匹配（Fork 扩展） | `collectPreferNodes()` |
+| `domain/proxy-group.ts` | 代理组构造工厂（字段顺序与空候选兜底集中管理） | `buildGroupByType()`, `selectGroup()`, `urlTestGroup()`, `fallbackGroup()` |
+| `builders/selectors.ts` | 各策略组的基础候选列表 | `buildBaseLists()` |
+| `builders/proxy-groups.ts` | 代理组组装（前置/服务/尾部/地区） | `buildProxyGroups()` |
+| `builders/rules.ts` | 路由规则构建 | `buildRules()` |
+| `builders/rule-filter.ts` | `include`/`exclude` 规则裁剪与代理组/规则集联动剔除（Fork 扩展） | `shouldKeepRule()`, `filterProxyGroupsByRules()`, `filterRuleSetsByRules()` |
+| `builders/rule-set` 引用 | 规则集名称受 `RuleSetKey` 约束，改名可编译期报错 | — |
+| `builders/dns.ts` | DNS 核心配置生成与上游字段合并 | `buildDns()` |
+| `builders/sniffer.ts` | 域名嗅探配置 | `snifferConfig` |
+| `builders/tun.ts` | TUN 模式配置 | `buildTunConfig()` |
+| `builders/full-config.ts` | `full=true` 时追加的完整内核参数 | `buildFullConfig()` |
+| `builders/geox.ts` | GeoIP/GeoSite/MMDB/ASN 数据源地址 | `geoxUrl` |
+| `builders/config.ts` | 最终配置组装（含 GLOBAL 组追加） | `assembleConfig()` |
+| `utils/primitives.ts` | 通用工具函数 | `buildList()`, `parseBool()`, `parseNumber()`, `isNotNull()` |
+| `utils/regex.ts` | 正则匹配工具 | `createCaseInsensitiveNodeMatcher()` |
+| `scripts/yaml-generator/generator.ts` | 静态 YAML 覆写文件生成器 | 穷举参数组合，生成 `yamls/` 目录下的 192 个 YAML 配置文件；支持 `LIMIT_COMBOS` 限制生成数量 |
+| `data/honk-groups.ts` | honk 输出专用的组名/策略/地区映射 | `HONK_GROUP_NAMES`, `HONK_POLICIES`, `toHonkName()`, `requireHonkName()`, `honkCountryName()` |
+| `types/honk.ts` | honk 构建层需要的类型 | `HonkScriptArgs`, `HonkFileContext`, `HonkRequestContext`, `HonkRuntimeOptions`, `HonkBuildContext`, `InlineRuleSetMap`, `HonkGroupSpec` |
+| `args/honk-schema.ts` | honk 独有参数的默认值 | `HONK_ARG_DEFAULTS` |
+| `args/honk-parse.ts` | honk 独有参数的解析 | `buildHonkRuntimeOptions()`；内部按「显式 subscription → 文件下载地址 → 基础地址+来源」解析订阅 URL |
+| `builders/honk/` | honk `config.dae` 文本构建层 | `filter.ts` 生成 filter 表达式；`groups/rules/dns.ts` 分段渲染；`render.ts` 拼装 banner + `include { system.dae }` + 四段策略；`script.ts` 共享生成逻辑；`file-scope.ts` Sub-Store 文件作用域胶水（读 `$content` → 写回 `$content`） |
+| `main-honk.ts` | honk 覆写的运行时入口（`convert-honk.js` / `convert-honk.min.js`） | Sub-Store 文件作用域入口 `applyFileScope()`；非 Sub-Store 环境才注册 `globalThis.main`；同时导出 `runHonkEntry()` 供测试直接调用 |
+| `generated/honk-rulesets.ts` | 自维护 `ruleset/*.list` 的编译期内联产物 | `INLINED_HONK_RULESETS`；由 `scripts/generate-honk-rulesets.mjs` 写入，已提交到 git |
+| `scripts/generate-honk-rulesets.mjs` | 将 `ruleset/*.list` 转写为 `generated/honk-rulesets.ts` | `npm run generate:honk-rulesets`；`npm run build` 会自动先跑一次 |
 | `tests/` | 轻量单元测试（`node --import tsx --test`） | 覆盖参数解析、节点分类、代理组构造、规则/DNS/TUN、最终组装 |
 
 ---
@@ -110,10 +110,10 @@ flowchart TD
 
 ### 模块化与「改一处不影响别处」
 
-- **声明式数据与逻辑分离**：新增/调整一个服务代理组，只需在 `catalog/service-groups.ts` 增加一条记录，无需改动组装逻辑；调整图标只需改 `catalog/icons.ts`；调整参数默认值只需改 `args/schema.ts`。
+- **声明式数据与逻辑分离**：新增/调整一个服务代理组，只需在 `data/service-groups.ts` 增加一条记录，无需改动组装逻辑；调整图标只需改 `data/icons.ts`；调整参数默认值只需改 `args/schema.ts`。
 - **规则集强类型**：`rules.ts` 中所有 `RULE-SET` 引用都通过 `ruleSet(key, target)` 生成，`key` 受 `RuleSetKey` 约束，规则集改名或拼写错误会在编译期报错。
-- **字段顺序集中管理**：代理组的键插入顺序决定 YAML 输出顺序，因此各类代理组的字段顺序统一由 `domain/proxy-group.ts` 的工厂函数保证，测试中亦有断言锁定。
-- **空代理组兜底集中管理**：`selectors.ts` 只负责生成候选列表，允许出现空列表；`domain/proxy-group.ts` 的 `normalizeNodeSource()`（以及经其处理的 `buildGroupByType()`）在既无显式 `proxies` 又未启用 `include-all` 时统一补入 `DIRECT`，确保最终不会输出空组。
+- **字段顺序集中管理**：代理组的键插入顺序决定 YAML 输出顺序，因此各类代理组的字段顺序统一由 `templates/proxy-group.ts` 的模板函数保证，测试中亦有断言锁定。
+- **空代理组兜底集中管理**：`base-lists.ts` 只负责生成候选列表，允许出现空列表；`templates/proxy-group.ts` 的 `normalizeNodeSource()`（以及经其处理的 `buildGroupByType()`）在既无显式 `proxies` 又未启用 `include-all` 时统一补入 `DIRECT`，确保最终不会输出空组。
 - **类型按域拆分**：`types/args.ts`、`types/proxy.ts`、`types/clash.ts` 各自独立，避免单文件成为全局改动的耦合点。
 
 ### 落地/非落地自动检测
@@ -161,7 +161,7 @@ PT 不作为独立的布尔开关，而是与 `EHentai`/`Weibo` 完全同构的�
 
 ### 规则过滤与优先选路（Fork 扩展）
 
-以下两个能力属于本 Fork 的扩展，实现集中在 `src/builders/rule-filter.ts` 与 `src/analysis/prefer-nodes.ts`，对上游模块只保持最小接入点，便于后续同步上游。
+以下两个能力属于本 Fork 的扩展，实现集中在 `builders/rule-filter.ts` 与 `analysis/prefer-nodes.ts`，对上游模块只保持最小接入点，便于后续同步上游。
 
 **`include` / `exclude` 联动过滤**：过滤发生在最终组装阶段（`builders/config.ts`），链路为「规则 → 代理组 → 规则集」：
 
@@ -179,19 +179,22 @@ PT 不作为独立的布尔开关，而是与 `EHentai`/`Weibo` 完全同构的�
 - **分类结果即唯一数据源**：`analyzeNodes()` 一次性返回 `NodeAnalysis`，后续构建阶段不再回读 `config.proxies`，保证判定依据可追溯。
 - **`NODE_SUFFIX` 仅在展示层添加**：`"节点"` 后缀（如「香港」→「香港节点」）只在 `buildBaseLists()` 与 `buildProxyGroups()` 中通过 `countryGroupName()` 拼接，分类层完全不涉及此概念。
 - **数据优于标志**：接收节点信息的参数统一使用具体数据（如 `landingNodes: ProxyNode[]`、`countryNodes: Record<string, ProxyNode[]>`）而非布尔值；布尔标志（如 `landing`）由数据推导得出。
+- **节点字段重写仅在组装层**：`udp` 参数由 `buildProxies()` 在 `assembleConfig()` 输出 `proxies` 时改写各节点的 `udp` 字段；节点分类与代理组构建不依赖 `udp` 字段，地区划分、链式代理判定与候选列表均不受影响。
 
 ### args 的默认值
 
-所有 URL 参数都有明确的默认值，集中在 `src/args/schema.ts` 的 `ARG_DEFAULTS`，由 `buildFeatureFlags()` 解析并回填。当前默认值包括：
+所有 URL 参数都有明确的默认值，集中在 `args/schema.ts` 的 `ARG_DEFAULTS`，由 `buildFeatureFlags()` 解析并回填。当前默认值包括：
 
 - `grouptype=1`（`url-test`）；若未指定 `grouptype`，仍兼容旧的 `loadbalance` 参数；
 - `fakeip=true`；
 - `threshold=2`，少于两个节点的地区不会生成地区组；过滤后不足 2 个地区时整体展平；
+- `adblock=3`（AWAvenue 去广告规则）；
+- `udp=1`（保持节点 `udp` 字段原样，不注入也不改写）；
 - `ipv6`、`full`、`keepalive`、`quic`、`regex`、`tun` 默认关闭。
 
 本 Fork 新增的 `include`、`exclude`、`prefer` 没有默认值：不传参时分别表示「不过滤规则」与「不启用优先选路」。`include` 与 `exclude` 同时传入时 `include` 优先。
 
-布尔参数接受 `true`/`false` 和 `1`/`0` 形式。
+布尔参数接受 `true`/`false` 和 `1`/`0` 形式；`grouptype`、`adblock`、`udp` 为多态数字参数，在 `parse.ts` 中做白名单校验，非法值回退默认值。
 
 ### 上游配置继承
 
@@ -205,7 +208,7 @@ PT 不作为独立的布尔开关，而是与 `EHentai`/`Weibo` 完全同构的�
 
 ### YAML Generator 的参数
 
-静态 YAML 配置文件通过 `scripts/yaml_generator/generator.ts` 穷举参数组合生成：
+静态 YAML 配置文件通过 `scripts/yaml-generator/generator.ts` 穷举参数组合生成：
 
 | 参数 | 可选值 | 数量 |
 |------|--------|------|
@@ -216,8 +219,11 @@ PT 不作为独立的布尔开关，而是与 `EHentai`/`Weibo` 完全同构的�
 | `quic` | true / false | 2 |
 | `tun` | true / false | 2 |
 | `grouptype` | select / url-test / load-balance | 3 |
+| `adblock` | 0 / 1 / 2 / 3 | 4 |
 
-共计 2⁶ × 3 = 192 个 YAML 文件。`landing` 不在 FLAGS 中——YAML 生成器使用 `fake_proxies.json` 中的模拟节点数据自动判定。生成时固定启用 `regex: true`，因为静态配置无法预知实际订阅的节点名称。模拟数据覆盖多个地区，因此静态 YAML 产物仍走分组模式；展平分支由单元测试覆盖。
+共计 2⁶ × 3 × 4 = 768 个 YAML 文件。`landing` 不在 FLAGS 中——YAML 生成器使用 `fake_proxies.json` 中的模拟节点数据自动判定。生成时固定启用 `regex: true`，因为静态配置无法预知实际订阅的节点名称。模拟数据覆盖多个地区，因此静态 YAML 产物仍走分组模式；展平分支由单元测试覆盖。
+
+`udp` 刻意不纳入参数组合：生成器在写出前会删除 `proxies`，节点级 UDP 改写对静态产物完全不可见，纳入组合只会使文件数乘以 3 而内容不变。该参数仅作用于 JS 动态覆写。
 
 ---
 
@@ -237,7 +243,7 @@ PT 不作为独立的布尔开关，而是与 `EHentai`/`Weibo` 完全同构的�
 
 ### 静态 YAML 覆写（yamls/*.yaml）
 
-**备用模式。** 通过 `scripts/yaml_generator/generator.ts` 预先生成的 YAML 配置文件，存放在 `yamls/` 目录下。这些文件使用 `scripts/yaml_generator/fake_proxies.json` 中的模拟节点数据穷举所有参数组合生成，供无法运行 JS 脚本的客户端直接引用。
+**备用模式。** 通过 `scripts/yaml-generator/generator.ts` 预先生成的 YAML 配置文件，存放在 `yamls/` 目录下。这些文件使用 `scripts/yaml-generator/fake_proxies.json` 中的模拟节点数据穷举所有参数组合生成，供无法运行 JS 脚本的客户端直接引用。
 
 生成器异步读取输入、清理旧文件并按参数组合顺序写入 YAML。`convert.js` 只读取和执行一次，各组合复用同一个 VM 上下文，转换和 YAML 序列化仍同步执行。
 
@@ -247,11 +253,11 @@ YAML 模式的特点：
 - 所有参数组合已预编译，用户只需选择对应的 YAML 文件 URL
 - 不依赖脚本运行时，兼容性最广
 
-两种模式共享同一套 `src/catalog/` 与 `src/builders/` 逻辑，区别仅在于运行时的数据来源和过滤方式。
+两种模式共享同一套 `data/` 与 `builders/` 逻辑，区别仅在于运行时的数据来源和过滤方式。
 
 ### honk 动态覆写（convert-honk.js）
 
-**面向 [daeuniverse/honk](https://github.com/daeuniverse/honk) 客户端的产物**（honk 是 dae 的 Rust + eBPF 重写，配置语法沿用 dae，文件后缀 `.dae`）。honk 本身不执行 JS、也不能从 URL 拉 `config.dae` 本体，但 Sub-Store 侧可以把文件作用域里的 `$content` 原样当响应体吐出来。本项目的 honk 入口 `src/main-honk.ts` 与 Clash 侧的 `src/main.ts` **共用同一套参数解析与节点分类**，分叉只在「产物是什么」与「怎么把产物送出去」。
+**面向 [daeuniverse/honk](https://github.com/daeuniverse/honk) 客户端的产物**（honk 是 dae 的 Rust + eBPF 重写，配置语法沿用 dae，文件后缀 `.dae`）。honk 本身不执行 JS、也不能从 URL 拉 `config.dae` 本体，但 Sub-Store 侧可以把文件作用域里的 `$content` 原样当响应体吐出来。本项目的 honk 入口 `main-honk.ts` 与 Clash 侧的 `main.ts` **共用同一套参数解析与节点分类**，分叉只在「产物是什么」与「怎么把产物送出去」。
 
 与 mihomo 分支共享：参数解析 `buildFeatureFlags` / 节点分类 `analyzeNodes` / 国家与服务目录 `catalog/countries` / `catalog/service-groups` / `catalog/rule-sets` / `catalog/low-cost`；分叉点只在构建层：mihomo 走 `builders/{config,proxy-groups,rules,dns,tun,sniffer,full-config,geox}.ts`，honk 走 `builders/honk/*`。
 
@@ -278,11 +284,11 @@ convert-honk.js  在文件作用域里：读 $content（上游 Clash YAML）→ 
 
 | 环节 | 位置 |
 | --- | --- |
-| 判定是否在 Sub-Store 作用域 | `src/main-honk.ts::isSubStoreScope()`（`typeof $arguments !== "undefined"`） |
-| 文件作用域入口 | `src/main-honk.ts::applyFileScope()` |
-| 抑制全局 `main` | `src/main-honk.ts::suppressGlobalMainLookup()`——把 `globalThis.main` 置空，避免被 `safeDump` 覆盖（mihomo 脚本每次运行会重新注册自己的 `main`，互不影响） |
-| 解析上游内容取节点 | `src/builders/honk/file-scope.ts::buildHonkFileScope()`——优先用 Sub-Store 注入的 `yaml` 解析 Clash 配置，退化时用 `ProxyUtils.parse` |
-| 共享生成逻辑 | `src/builders/honk/script.ts::buildHonkFromConfig()`（`main(config)` 与文件作用域共用） |
+| 判定是否在 Sub-Store 作用域 | `main-honk.ts::isSubStoreScope()`（`typeof $arguments !== "undefined"`） |
+| 文件作用域入口 | `main-honk.ts::applyFileScope()` |
+| 抑制全局 `main` | `main-honk.ts::suppressGlobalMainLookup()`——把 `globalThis.main` 置空，避免被 `safeDump` 覆盖（mihomo 脚本每次运行会重新注册自己的 `main`，互不影响） |
+| 解析上游内容取节点 | `builders/honk/file-scope.ts::buildHonkFileScope()`——优先用 Sub-Store 注入的 `yaml` 解析 Clash 配置，退化时用 `ProxyUtils.parse` |
+| 共享生成逻辑 | `builders/honk/script.ts::buildHonkFromConfig()`（`main(config)` 与文件作用域共用） |
 
 **注意**：脚本挂在订阅/组合订阅（节点列表作用域）时不会生效——那里逐节点执行脚本，没有 `$content`。此时脚本会在日志里提示一次「请挂到文件上」。
 
@@ -360,16 +366,16 @@ honk 没有 `rule-provider`，项目自带的 `ruleset/*.list`（`PT` / `TikTok`
 ruleset/PT.list
    │
    ▼ scripts/generate-honk-rulesets.mjs   (npm run build 会自动先跑一次)
-src/generated/honk-rulesets.ts  (INLINED_HONK_RULESETS)
+generated/honk-rulesets.ts  (INLINED_HONK_RULESETS)
    │
    ▼ import
-src/main-honk.ts
+main-honk.ts
    │
    ▼ buildHonkDae(ctx, INLINED_HONK_RULESETS)
-src/builders/honk/rules.ts  → inlineRuleSet(entries, target) → domain(full|suffix|keyword: …) -> Group
+builders/honk/rules.ts  → inlineRuleSet(entries, target) → domain(full|suffix|keyword: …) -> Group
 ```
 
-`src/generated/honk-rulesets.ts` 已**提交到 git**，避免克隆后必须先 `npm run build` 才能 `npm test`；修改 `.list` 文件后 `npm run artifacts` 会自动重生成。外部 rule-provider（`ADBlock` / `GFWList` 等）在产物里降级为 `geosite: category-ads-all` / `geolocation-!cn` 近似；无法近似的外部源（`SogouInput` / `StaticResources` / `CDNResources`）以 `# [honk] ...` 注释提示。
+`generated/honk-rulesets.ts` 已**提交到 git**，避免克隆后必须先 `npm run build` 才能 `npm test`；修改 `.list` 文件后 `npm run artifacts` 会自动重生成。外部 rule-provider（`ADBlock` / `GFWList` 等）在产物里降级为 `geosite: category-ads-all` / `geolocation-!cn` 近似；无法近似的外部源（`SogouInput` / `StaticResources` / `CDNResources`）以 `# [honk] ...` 注释提示。
 
 #### honk 的组语义：`filter` 决定成员，`policy` 决定选法
 
@@ -384,7 +390,7 @@ honk 的组没有 mihomo 的「候选列表」概念，成员只能靠 `filter` 
 | `!name(regex: '…')` | 取反 | 「全订阅节点，但排除机场元信息条目」 |
 
 不同 `filter:` 行之间是「或」关系，同一行内用 `&&` 连接谓词。产物的层级与 mihomo 侧
-一一对应（`src/builders/honk/groups.ts::buildHonkGroupSpecs()`）：
+一一对应（`builders/honk/groups.ts::buildHonkGroupSpecs()`）：
 
 ```
 <地区>   地区组   —— name(regex: '<中文国名>')（policy: #policy）
@@ -483,7 +489,7 @@ honk 本身不包含下列概念，相关参数在运行时传不传都一样，
 | 方面 | `convert.js` / `convert.min.js` | `yamls/*.yaml` | `convert-honk.js` / `convert-honk.min.js` |
 | --- | --- | --- | --- |
 | 客户端 | Clash/Mihomo，支持 Sub-Store JS Override | 不支持 JS 的旧版 Clash 客户端 | honk（Linux eBPF 网关，OpenWrt / 软路由为主） |
-| 入口文件 | `src/main.ts` | `scripts/yaml_generator/generator.ts` 包装 `convert.js` | `src/main-honk.ts` |
-| 构建方式 | `scripts/build.mjs` 一次 esbuild | 依赖先跑 `npm run build` 产出 `convert.js`，再由 `vm.runInContext` 执行 | `scripts/build.mjs` 与 mihomo 同批次 esbuild，共享 `prebuild` 钩子写入 `src/generated/` |
+| 入口文件 | `main.ts` | `scripts/yaml-generator/generator.ts` 包装 `convert.js` | `main-honk.ts` |
+| 构建方式 | `scripts/build.mjs` 一次 esbuild | 依赖先跑 `npm run build` 产出 `convert.js`，再由 `vm.runInContext` 执行 | `scripts/build.mjs` 与 mihomo 同批次 esbuild，共享 `prebuild` 钩子写入 `generated/` |
 | 输出形式 | Clash 配置对象 → YAML | 预先穷举的 192 份 YAML | 字符串 `config.dae`，Sub-Store 原样吐出 |
 | 参数传递 | URL hash，与 `$arguments` 合并 | 不同文件对应不同参数组合 | URL hash，与 `$arguments` 合并 |

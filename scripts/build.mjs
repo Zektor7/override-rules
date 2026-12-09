@@ -2,7 +2,7 @@ import * as esbuild from "esbuild";
 import * as fs from "node:fs";
 import { execFileSync } from "node:child_process";
 
-// 先确保 src/generated/honk-rulesets.ts 与 ruleset/*.list 保持同步，
+// 先确保 generated/honk-rulesets.ts 与 ruleset/*.list 保持同步，
 // 再进入 esbuild；这样 main-honk.ts 里的 import 拿到的始终是最新内联内容。
 execFileSync(process.execPath, ["scripts/generate-honk-rulesets.mjs"], { stdio: "inherit" });
 
@@ -17,8 +17,8 @@ function extractBanner(entryPath) {
 }
 
 const entries = [
-    { input: "src/main.ts", base: "convert" },
-    { input: "src/main-honk.ts", base: "convert-honk" },
+    { input: "main.ts", base: "convert" },
+    { input: "main-honk.ts", base: "convert-honk" },
 ];
 
 const commonOptions = {
