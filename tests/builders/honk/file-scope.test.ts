@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 
-import { buildHonkFileScope } from "../../../src/builders/honk/file-scope";
-import type { HonkEntryArgs } from "../../../src/builders/honk/script";
-import type { HonkFileContext, HonkRequestContext } from "../../../src/types/honk";
+import { buildHonkFileScope } from "../../../builders/honk/file-scope";
+import type { HonkEntryArgs } from "../../../builders/honk/script";
+import type { HonkFileContext, HonkRequestContext } from "../../../types/honk";
 
 /**
  * Sub-Store 会把 YAML 解析器以 `yaml` 注入脚本作用域；这里用同名全局变量模拟，

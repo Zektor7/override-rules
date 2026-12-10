@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildFeatureFlags } from "../../src/args/parse";
-import { buildHonkRuntimeOptions } from "../../src/args/honk-parse";
-import { HONK_ARG_DEFAULTS } from "../../src/args/honk-schema";
-import type { HonkFileContext, HonkRequestContext, HonkScriptArgs } from "../../src/types/honk";
-import type { ScriptArgs } from "../../src/types/args";
+import { buildFeatureFlags } from "../../args/parse";
+import { buildHonkRuntimeOptions } from "../../args/honk-parse";
+import { HONK_ARG_DEFAULTS } from "../../args/honk-schema";
+import type { HonkFileContext, HonkRequestContext, HonkScriptArgs } from "../../types/honk";
+import type { ScriptArgs } from "../../types/args";
 
 type Args = ScriptArgs & HonkScriptArgs;
 

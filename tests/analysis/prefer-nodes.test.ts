@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { collectPreferNodes } from "../../src/analysis/prefer-nodes";
+import { collectPreferNodes } from "../../analysis/prefer-nodes";
 
 describe("collectPreferNodes", () => {
     const nodes = [{ name: "香港 01" }, { name: "香港 02" }, { name: "美国 01" }];

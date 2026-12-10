@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { runHonkEntry } from "../src/main-honk";
-import type { ClashConfig } from "../src/types/clash";
-import type { HonkScriptArgs } from "../src/types/honk";
-import type { ScriptArgs } from "../src/types/args";
+import { runHonkEntry } from "../main-honk";
+import type { ClashConfig } from "../types/clash";
+import type { HonkScriptArgs } from "../types/honk";
+import type { ScriptArgs } from "../types/args";
 
 type EntryArgs = ScriptArgs & HonkScriptArgs;
 

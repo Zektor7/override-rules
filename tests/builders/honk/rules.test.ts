@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { analyzeNodes } from "../../../src/analysis/classify";
-import { buildFeatureFlags } from "../../../src/args/parse";
-import { buildHonkRuntimeOptions } from "../../../src/args/honk-parse";
-import { buildHonkRoutingLines, translateRule } from "../../../src/builders/honk/rules";
-import { PROXY_GROUPS } from "../../../src/catalog/group-names";
-import type { InlineRuleSetMap } from "../../../src/types/honk";
-import type { ProxyNode } from "../../../src/types/proxy";
+import { analyzeNodes } from "../../../analysis/classify";
+import { buildFeatureFlags } from "../../../args/parse";
+import { buildHonkRuntimeOptions } from "../../../args/honk-parse";
+import { buildHonkRoutingLines, translateRule } from "../../../builders/honk/rules";
+import { PROXY_GROUPS } from "../../../data/group-names";
+import type { InlineRuleSetMap } from "../../../types/honk";
+import type { ProxyNode } from "../../../types/proxy";
 
 const PROXIES: ProxyNode[] = [
     { name: "香港01" },

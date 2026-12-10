@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildFeatureFlags } from "../../src/args/parse";
-import { ARG_DEFAULTS } from "../../src/args/schema";
+import { buildFeatureFlags } from "../../args/parse";
+import { ARG_DEFAULTS } from "../../args/schema";
 
 describe("buildFeatureFlags", () => {
     it("无参数时使用默认值", () => {
@@ -60,5 +60,18 @@ describe("buildFeatureFlags", () => {
             buildFeatureFlags({ adblock: "abc" }).adblockSource,
             ARG_DEFAULTS.adblockSource
         );
+    });
+
+    it("解析 ForceUDP 的合法取值", () => {
+        assert.equal(buildFeatureFlags({ udp: "0" }).forceUDP, 0);
+        assert.equal(buildFeatureFlags({ udp: "1" }).forceUDP, 1);
+        assert.equal(buildFeatureFlags({ udp: "2" }).forceUDP, 2);
+    });
+
+    it("非法 ForceUDP 回退为默认值", () => {
+        assert.strictEqual(buildFeatureFlags({ udp: "9" }).forceUDP, ARG_DEFAULTS.forceUDP);
+        assert.strictEqual(buildFeatureFlags({ udp: "-1" }).forceUDP, ARG_DEFAULTS.forceUDP);
+        assert.strictEqual(buildFeatureFlags({ udp: "abc" }).forceUDP, ARG_DEFAULTS.forceUDP);
+        assert.strictEqual(buildFeatureFlags({ udp: "1.01" }).forceUDP, ARG_DEFAULTS.forceUDP);
     });
 });
