@@ -30,32 +30,32 @@ declare const ProxyUtils: { parse?: (raw: string) => unknown[] } | undefined;
 
 /** 用 Sub-Store 注入的 YAML 解析器读上游配置；解析不出来返回 `null`。 */
 function parseWithYaml(raw: string): ClashConfig | null {
-    if (typeof yaml === "undefined" || typeof yaml.parse !== "function") return null;
-    try {
-        const parsed = yaml.parse(raw);
-        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-            return parsed;
-        }
-    } catch {
-        // 不是合法 YAML，交给下一级兜底
-    }
-    return null;
+	if (typeof yaml === "undefined" || typeof yaml.parse !== "function") return null;
+	try {
+		const parsed = yaml.parse(raw);
+		if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+			return parsed;
+		}
+	} catch {
+		// 不是合法 YAML，交给下一级兜底
+	}
+	return null;
 }
 
 /** 用 `ProxyUtils.parse` 解析上游内容（支持 Clash YAML / base64 订阅等多种格式）。 */
 function parseWithProxyUtils(raw: string): ProxyNode[] | null {
-    if (typeof ProxyUtils === "undefined" || typeof ProxyUtils.parse !== "function") {
-        return null;
-    }
-    try {
-        const parsed = ProxyUtils.parse(raw);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-            return parsed as ProxyNode[];
-        }
-    } catch {
-        // 解析失败，走错误提示
-    }
-    return null;
+	if (typeof ProxyUtils === "undefined" || typeof ProxyUtils.parse !== "function") {
+		return null;
+	}
+	try {
+		const parsed = ProxyUtils.parse(raw);
+		if (Array.isArray(parsed) && parsed.length > 0) {
+			return parsed as ProxyNode[];
+		}
+	} catch {
+		// 解析失败，走错误提示
+	}
+	return null;
 }
 
 /**
@@ -66,23 +66,23 @@ function parseWithProxyUtils(raw: string): ProxyNode[] | null {
  * @param requestContext - Sub-Store 暴露的 `$options._req`
  */
 export function buildHonkFileScope(
-    raw: string,
-    args: HonkEntryArgs,
-    fileContext: HonkFileContext | null = null,
-    requestContext: HonkRequestContext | null = null
+	raw: string,
+	args: HonkEntryArgs,
+	fileContext: HonkFileContext | null = null,
+	requestContext: HonkRequestContext | null = null
 ): string {
-    const config = parseWithYaml(raw);
-    if (config) {
-        return buildHonkFromConfig(config, args, fileContext, requestContext);
-    }
+	const config = parseWithYaml(raw);
+	if (config) {
+		return buildHonkFromConfig(config, args, fileContext, requestContext);
+	}
 
-    const proxies = parseWithProxyUtils(raw);
-    if (proxies) {
-        return buildHonkFromConfig({ proxies }, args, fileContext, requestContext);
-    }
+	const proxies = parseWithProxyUtils(raw);
+	if (proxies) {
+		return buildHonkFromConfig({ proxies }, args, fileContext, requestContext);
+	}
 
-    throw new Error(
-        "[powerfullz 的 honk 覆写] 错误：无法从 Sub-Store 传入的上游内容里解析出节点" +
-            "（$content 既不是合法的 Clash 配置，也没解析出节点）"
-    );
+	throw new Error(
+		"[powerfullz 的 honk 覆写] 错误：无法从 Sub-Store 传入的上游内容里解析出节点" +
+			"（$content 既不是合法的 Clash 配置，也没解析出节点）"
+	);
 }

@@ -13,14 +13,14 @@ import type { AdblockSource, FeatureFlags, GroupType, ScriptArgs, ForceUDP } fro
  * - 两者都不可用时回退为默认值。
  */
 function parseGroupType(args: ScriptArgs): GroupType {
-    const raw = parseNumber(args.grouptype, Number.NaN);
-    if (raw === 0 || raw === 1 || raw === 2) return raw;
+	const raw = parseNumber(args.grouptype, Number.NaN);
+	if (raw === 0 || raw === 1 || raw === 2) return raw;
 
-    if (typeof args.loadbalance !== "undefined") {
-        return parseBool(args.loadbalance) ? 2 : 1;
-    }
+	if (typeof args.loadbalance !== "undefined") {
+		return parseBool(args.loadbalance) ? 2 : 1;
+	}
 
-    return ARG_DEFAULTS.groupType;
+	return ARG_DEFAULTS.groupType;
 }
 
 /**
@@ -31,27 +31,27 @@ function parseGroupType(args: ScriptArgs): GroupType {
  * @param args - 原始字符串参数
  */
 function parseRuleFilters(args: ScriptArgs): {
-    includedRules: Set<string> | null;
-    excludedRules: Set<string>;
+	includedRules: Set<string> | null;
+	excludedRules: Set<string>;
 } {
-    const toSet = (value: string): Set<string> =>
-        new Set(
-            value
-                .split(",")
-                .map((rule) => rule.trim().toLowerCase())
-                .filter(Boolean)
-        );
+	const toSet = (value: string): Set<string> =>
+		new Set(
+			value
+				.split(",")
+				.map((rule) => rule.trim().toLowerCase())
+				.filter(Boolean)
+		);
 
-    if (args.include) {
-        const includedRules = toSet(args.include);
-        // 全是空白/逗号时归为「未启用」，避免意外输出几乎没有分流的配置
-        return {
-            includedRules: includedRules.size > 0 ? includedRules : null,
-            excludedRules: new Set(),
-        };
-    }
+	if (args.include) {
+		const includedRules = toSet(args.include);
+		// 全是空白/逗号时归为「未启用」，避免意外输出几乎没有分流的配置
+		return {
+			includedRules: includedRules.size > 0 ? includedRules : null,
+			excludedRules: new Set(),
+		};
+	}
 
-    return { includedRules: null, excludedRules: toSet(args.exclude ?? "") };
+	return { includedRules: null, excludedRules: toSet(args.exclude ?? "") };
 }
 
 /**
@@ -60,11 +60,11 @@ function parseRuleFilters(args: ScriptArgs): {
  * @returns 优先节点匹配模式数组；未传参时为 `null`
  */
 function parsePreferPatterns(args: ScriptArgs): string[] | null {
-    if (!args.prefer) return null;
-    return args.prefer
-        .split(",")
-        .map((pattern) => pattern.trim())
-        .filter(Boolean);
+	if (!args.prefer) return null;
+	return args.prefer
+		.split(",")
+		.map((pattern) => pattern.trim())
+		.filter(Boolean);
 }
 
 /**
@@ -76,8 +76,8 @@ function parsePreferPatterns(args: ScriptArgs): string[] | null {
  * - 非法值回退为默认值。
  */
 function parseAdblockSource(args: ScriptArgs): AdblockSource {
-    const raw = parseNumber(args.adblock, ARG_DEFAULTS.adblockSource);
-    return raw === 0 || raw === 1 || raw === 2 || raw === 3 ? raw : ARG_DEFAULTS.adblockSource;
+	const raw = parseNumber(args.adblock, ARG_DEFAULTS.adblockSource);
+	return raw === 0 || raw === 1 || raw === 2 || raw === 3 ? raw : ARG_DEFAULTS.adblockSource;
 }
 
 /**
@@ -88,9 +88,9 @@ function parseAdblockSource(args: ScriptArgs): AdblockSource {
  * @param args - 从脚本环境（如 Substore）传入的原始参数对象
  */
 function parseForceUDP(args: ScriptArgs): ForceUDP {
-    const parsed = parseNumber(args.udp, ARG_DEFAULTS.forceUDP);
-    if (parsed >= 0 && parsed <= 2) return parsed as ForceUDP;
-    return ARG_DEFAULTS.forceUDP;
+	const parsed = parseNumber(args.udp, ARG_DEFAULTS.forceUDP);
+	if (parsed >= 0 && parsed <= 2) return parsed as ForceUDP;
+	return ARG_DEFAULTS.forceUDP;
 }
 
 /**
@@ -98,22 +98,22 @@ function parseForceUDP(args: ScriptArgs): ForceUDP {
  * @param args - 从脚本环境（如 Substore）传入的原始参数对象
  */
 export function buildFeatureFlags(args: ScriptArgs): FeatureFlags {
-    const { includedRules, excludedRules } = parseRuleFilters(args);
+	const { includedRules, excludedRules } = parseRuleFilters(args);
 
-    return {
-        groupType: parseGroupType(args),
-        ipv6Enabled: parseBool(args.ipv6, ARG_DEFAULTS.ipv6Enabled),
-        fullConfig: parseBool(args.full, ARG_DEFAULTS.fullConfig),
-        keepAliveEnabled: parseBool(args.keepalive, ARG_DEFAULTS.keepAliveEnabled),
-        fakeIPEnabled: parseBool(args.fakeip, ARG_DEFAULTS.fakeIPEnabled),
-        quicEnabled: parseBool(args.quic, ARG_DEFAULTS.quicEnabled),
-        regexFilter: parseBool(args.regex, ARG_DEFAULTS.regexFilter),
-        tunEnabled: parseBool(args.tun, ARG_DEFAULTS.tunEnabled),
-        countryThreshold: parseNumber(args.threshold, ARG_DEFAULTS.countryThreshold),
-        includedRules,
-        excludedRules,
-        preferPatterns: parsePreferPatterns(args),
-        adblockSource: parseAdblockSource(args),
-        forceUDP: parseForceUDP(args),
-    };
+	return {
+		groupType: parseGroupType(args),
+		ipv6Enabled: parseBool(args.ipv6, ARG_DEFAULTS.ipv6Enabled),
+		fullConfig: parseBool(args.full, ARG_DEFAULTS.fullConfig),
+		keepAliveEnabled: parseBool(args.keepalive, ARG_DEFAULTS.keepAliveEnabled),
+		fakeIPEnabled: parseBool(args.fakeip, ARG_DEFAULTS.fakeIPEnabled),
+		quicEnabled: parseBool(args.quic, ARG_DEFAULTS.quicEnabled),
+		regexFilter: parseBool(args.regex, ARG_DEFAULTS.regexFilter),
+		tunEnabled: parseBool(args.tun, ARG_DEFAULTS.tunEnabled),
+		countryThreshold: parseNumber(args.threshold, ARG_DEFAULTS.countryThreshold),
+		includedRules,
+		excludedRules,
+		preferPatterns: parsePreferPatterns(args),
+		adblockSource: parseAdblockSource(args),
+		forceUDP: parseForceUDP(args),
+	};
 }

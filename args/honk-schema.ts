@@ -12,26 +12,26 @@
  * 与 Cloudflare（remote，走 Select 主选择器）。
  */
 export const HONK_ARG_DEFAULTS = {
-    /** 未传 `#subscription=` 时使用的占位 URL；产物会保留且额外写一行注释提醒替换。 */
-    subscriptionUrl: "https://example.com/your-subscription",
-    subscriptionTag: "my_sub",
-    subscriptionInterval: "86400s",
-    subscriptionRoute: "direct",
-    subscriptionCache: true,
-    subscriptionUa: "clash.meta/1.19.30",
+	/** 未传 `#subscription=` 时使用的占位 URL；产物会保留且额外写一行注释提醒替换。 */
+	subscriptionUrl: "https://example.com/your-subscription",
+	subscriptionTag: "my_sub",
+	subscriptionInterval: "86400s",
+	subscriptionRoute: "direct",
+	subscriptionCache: true,
+	subscriptionUa: "clash.meta/1.19.30",
 
-    /** 自动选择类组的默认策略；honk 推荐 `score`（基于实际可靠性与有界验证）。 */
-    policy: "score",
-    /** `tolerance` / `idleTimeout` / `checkUrl` 未传时留空，交给 honk 侧默认。 */
-    tolerance: null as number | null,
-    idleTimeout: null as number | null,
-    checkUrl: null as string | null,
-    /** `interrupt_connections` 默认关闭，避免切节点时打断业务连接。 */
-    interruptConnections: false,
+	/** 自动选择类组的默认策略；honk 推荐 `score`（基于实际可靠性与有界验证）。 */
+	policy: "score",
+	/** `tolerance` / `idleTimeout` / `checkUrl` 未传时留空，交给 honk 侧默认。 */
+	tolerance: null as number | null,
+	idleTimeout: null as number | null,
+	checkUrl: null as string | null,
+	/** `interrupt_connections` 默认关闭，避免切节点时打断业务连接。 */
+	interruptConnections: false,
 
-    dnsDefaultUpstream: "https://223.5.5.5/dns-query?tls_server_name=dns.alidns.com",
-    dnsRemoteUpstream: "https://8.8.8.8/dns-query?tls_server_name=dns.google",
-    /** remote 走 Select：honk 面板上切 Select 节点等同于切所有 DNS 出口。 */
-    dnsRemoteExit: "Select",
-    dnsClientSubnet: "auto",
+	dnsDefaultUpstream: "https://223.5.5.5/dns-query?tls_server_name=dns.alidns.com",
+	dnsRemoteUpstream: "https://8.8.8.8/dns-query?tls_server_name=dns.google",
+	/** remote 走 Select：honk 面板上切 Select 节点等同于切所有 DNS 出口。 */
+	dnsRemoteExit: "Select",
+	dnsClientSubnet: "auto",
 } as const;

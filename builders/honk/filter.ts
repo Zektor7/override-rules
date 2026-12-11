@@ -15,11 +15,11 @@ import { HONK_COUNTRIES } from "../../data/honk-countries";
  * 若不排除会让 Manual 组误把「官网链接」当作可用节点。
  */
 const UTILITY_NODE_EXCLUDE =
-    "官网|剩余|流量|套餐|免费|订阅|到期时间|直连|Expire Date|Traffic|ExpireDate|Expire|Official|Announcement|Notice|登录|充值";
+	"官网|剩余|流量|套餐|免费|订阅|到期时间|直连|Expire Date|Traffic|ExpireDate|Expire|Official|Announcement|Notice|登录|充值";
 
 /** 判断节点名是否属于「机场元信息条目」（不是真正的代理节点）。 */
 export function isUtilityNode(name: string): boolean {
-    return new RegExp(UTILITY_NODE_EXCLUDE).test(name);
+	return new RegExp(UTILITY_NODE_EXCLUDE).test(name);
 }
 
 /**
@@ -55,8 +55,8 @@ export const DIRECT_FILTER = "name(direct)";
  * @param tags - 嵌套组 tag 列表（组名），按书写顺序排列
  */
 export function groupFilter(tags: readonly string[]): string {
-    const quoted = tags.map((tag) => `'${tag}'`).join(", ");
-    return `group(${quoted})`;
+	const quoted = tags.map((tag) => `'${tag}'`).join(", ");
+	return `group(${quoted})`;
 }
 
 /**
@@ -68,7 +68,7 @@ export function groupFilter(tags: readonly string[]): string {
  * @param country - 中文地区名（可并列多个）
  */
 export function countryFilter(country: string): string {
-    return `name(regex: '${country}')`;
+	return `name(regex: '${country}')`;
 }
 
 /**
@@ -77,7 +77,7 @@ export function countryFilter(country: string): string {
  * 用「排除所有已知国名」来表达，比逐个列出节点名更短也更稳定（订阅换节点也不用重算）。
  */
 export function unclassifiedFilter(): string {
-    return `!name(regex: '${REGION_NAMES_PATTERN}') && !name(regex: '${UTILITY_NODE_EXCLUDE}')`;
+	return `!name(regex: '${REGION_NAMES_PATTERN}') && !name(regex: '${UTILITY_NODE_EXCLUDE}')`;
 }
 
 /**
@@ -87,8 +87,8 @@ export function unclassifiedFilter(): string {
  * @param patterns - 至少一条非空字符串；空数组时返回 `null` 表示不启用 Prefer 组
  */
 export function preferFilter(patterns: readonly string[] | null): string | null {
-    if (!patterns) return null;
-    const cleaned = patterns.map((pattern) => pattern.trim()).filter(Boolean);
-    if (cleaned.length === 0) return null;
-    return `name(regex: '${cleaned.join("|")}')`;
+	if (!patterns) return null;
+	const cleaned = patterns.map((pattern) => pattern.trim()).filter(Boolean);
+	if (cleaned.length === 0) return null;
+	return `name(regex: '${cleaned.join("|")}')`;
 }

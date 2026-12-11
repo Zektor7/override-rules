@@ -9,7 +9,7 @@ import type { InlineRuleSetMap } from "../types/honk";
 
 /** 供 honk 覆写运行时使用的自维护 ruleset 内联集合；键与 `RuleSetKey` 一致。 */
 export const INLINED_HONK_RULESETS: InlineRuleSetMap = {
-    TikTok: [
+    "TikTok": [
         "DOMAIN,lf16-effectcdn.byteeffecttos-g.com",
         "DOMAIN,lf16-pkgcdn.pitaya-clientai.com",
         "DOMAIN,p16-tiktokcdn-com.akamaized.net",
@@ -36,19 +36,23 @@ export const INLINED_HONK_RULESETS: InlineRuleSetMap = {
         "DOMAIN-SUFFIX,ttwebview.com",
         "DOMAIN-KEYWORD,musical.ly",
         "DOMAIN-KEYWORD,tiktok",
-        "PROCESS-NAME,com.zhiliaoapp.musically",
+        "PROCESS-NAME,com.zhiliaoapp.musically"
     ],
-    EHentai: [
+    "EHentai": [
         "DOMAIN-SUFFIX,e-hentai.org",
         "DOMAIN-SUFFIX,ehgt.org",
         "DOMAIN-SUFFIX,ehwiki.org",
         "DOMAIN-SUFFIX,exhentai.org",
         "DOMAIN-SUFFIX,hath.network",
         "DOMAIN-SUFFIX,hentaiverse.org",
-        "IP-CIDR,178.175.128.0/21,no-resolve",
+        "IP-CIDR,178.175.128.0/21,no-resolve"
     ],
-    Weibo: ["DOMAIN-SUFFIX,weibo.cn", "DOMAIN-SUFFIX,weibo.com", "DOMAIN-SUFFIX,weibo.com.cn"],
-    PT: [
+    "Weibo": [
+        "DOMAIN-SUFFIX,weibo.cn",
+        "DOMAIN-SUFFIX,weibo.com",
+        "DOMAIN-SUFFIX,weibo.com.cn"
+    ],
+    "PT": [
         "DOMAIN,hudbt.hust.edu.cn",
         "DOMAIN,pt.sjtu.edu.cn",
         "DOMAIN,resource.xidian.edu.cn",
@@ -167,19 +171,19 @@ export const INLINED_HONK_RULESETS: InlineRuleSetMap = {
         "DOMAIN-SUFFIX,xingtan.one",
         "DOMAIN-SUFFIX,zhuque.in",
         "DOMAIN-SUFFIX,zmpt.cc",
-        "",
+        ""
     ],
-    SteamFix: [
+    "SteamFix": [
         "DOMAIN,steamcdn-a.akamaihd.net",
         "DOMAIN-SUFFIX,cm.steampowered.com",
-        "DOMAIN-SUFFIX,steamserver.net",
+        "DOMAIN-SUFFIX,steamserver.net"
     ],
-    AdditionalFilter: [
+    "AdditionalFilter": [
         "# 屏蔽 TikTok Mod 烦人的更新提示",
         "DOMAIN,tigr1234566.github.io",
-        "DOMAIN,rezvorck.github.io",
+        "DOMAIN,rezvorck.github.io"
     ],
-    AdditionalCDNResources: [
+    "AdditionalCDNResources": [
         "# 一些我个人收集的，符合「静态资源」代理组用途的域名",
         "DOMAIN,production.cloudflare.docker.com",
         "DOMAIN,dl.flathub.org",
@@ -215,6 +219,6 @@ export const INLINED_HONK_RULESETS: InlineRuleSetMap = {
         "DOMAIN-REGEX,^gvt\\d\\.com$",
         "DOMAIN-REGEX,^downloads\\d+\\.broadcom\\.com$",
         "DOMAIN-REGEX,^cdn\\d{2}\\.foxitsoftware\\.com$",
-        "",
-    ],
+        ""
+    ]
 };

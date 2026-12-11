@@ -19,36 +19,36 @@ const BUILT_IN_POLICIES = new Set(["DIRECT", "REJECT", "REJECT-DROP"]);
  * 其中 `GLOBAL` 由 `builders/config.ts` 在裁剪之后追加，列入此处仅作保险。
  */
 const INFRASTRUCTURE_GROUPS: Set<string> = new Set([
-    PROXY_GROUPS.SELECT,
-    PROXY_GROUPS.MANUAL,
-    PROXY_GROUPS.FRONT_PROXY,
-    PROXY_GROUPS.LANDING,
-    PROXY_GROUPS.AUTO,
-    PROXY_GROUPS.FALLBACK,
-    PROXY_GROUPS.FINAL,
-    PROXY_GROUPS.LOW_COST,
-    PROXY_GROUPS.GLOBAL,
-    PROXY_GROUPS.PREFER,
-    PROXY_GROUPS.TAILSCALE,
+	PROXY_GROUPS.SELECT,
+	PROXY_GROUPS.MANUAL,
+	PROXY_GROUPS.FRONT_PROXY,
+	PROXY_GROUPS.LANDING,
+	PROXY_GROUPS.AUTO,
+	PROXY_GROUPS.FALLBACK,
+	PROXY_GROUPS.FINAL,
+	PROXY_GROUPS.LOW_COST,
+	PROXY_GROUPS.GLOBAL,
+	PROXY_GROUPS.PREFER,
+	PROXY_GROUPS.TAILSCALE,
 ]);
 
 /** 从规则中提取可用于 include/exclude 的标识（规则集名、GEOSITE/GEOIP 键、域名后缀）。 */
 function extractRuleIdentifiers(rule: string): string[] {
-    const identifiers: string[] = [];
+	const identifiers: string[] = [];
 
-    const ruleSetMatch = /RULE-SET,(\w+)/.exec(rule);
-    if (ruleSetMatch) identifiers.push(ruleSetMatch[1]);
+	const ruleSetMatch = /RULE-SET,(\w+)/.exec(rule);
+	if (ruleSetMatch) identifiers.push(ruleSetMatch[1]);
 
-    const geositeMatch = /GEOSITE,([\w\-@!]+)/.exec(rule);
-    if (geositeMatch) identifiers.push(geositeMatch[1]);
+	const geositeMatch = /GEOSITE,([\w\-@!]+)/.exec(rule);
+	if (geositeMatch) identifiers.push(geositeMatch[1]);
 
-    const geoipMatch = /GEOIP,(\w+)/.exec(rule);
-    if (geoipMatch) identifiers.push(geoipMatch[1]);
+	const geoipMatch = /GEOIP,(\w+)/.exec(rule);
+	if (geoipMatch) identifiers.push(geoipMatch[1]);
 
-    const domainMatch = /DOMAIN-SUFFIX,([\w.]+)/.exec(rule);
-    if (domainMatch) identifiers.push(domainMatch[1]);
+	const domainMatch = /DOMAIN-SUFFIX,([\w.]+)/.exec(rule);
+	if (domainMatch) identifiers.push(domainMatch[1]);
 
-    return identifiers;
+	return identifiers;
 }
 
 /**
@@ -60,21 +60,21 @@ function extractRuleIdentifiers(rule: string): string[] {
  * @param excludedRules - 黑名单
  */
 export function shouldKeepRule(
-    rule: string,
-    includedRules: Set<string> | null,
-    excludedRules: Set<string>
+	rule: string,
+	includedRules: Set<string> | null,
+	excludedRules: Set<string>
 ): boolean {
-    if (rule.includes("GEOIP,private") || rule.includes("GEOIP,cn") || rule.includes("MATCH")) {
-        return true;
-    }
+	if (rule.includes("GEOIP,private") || rule.includes("GEOIP,cn") || rule.includes("MATCH")) {
+		return true;
+	}
 
-    const identifiers = extractRuleIdentifiers(rule).map((id) => id.toLowerCase());
+	const identifiers = extractRuleIdentifiers(rule).map((id) => id.toLowerCase());
 
-    if (includedRules !== null) {
-        return identifiers.some((id) => includedRules.has(id));
-    }
+	if (includedRules !== null) {
+		return identifiers.some((id) => includedRules.has(id));
+	}
 
-    return !identifiers.some((id) => excludedRules.has(id));
+	return !identifiers.some((id) => excludedRules.has(id));
 }
 
 /**
@@ -83,28 +83,26 @@ export function shouldKeepRule(
  * @returns 被规则引用的代理组名称集合
  */
 export function getActiveProxyGroupNames(rules: string[]): Set<string> {
-    const names = new Set<string>();
+	const names = new Set<string>();
 
-    for (const rule of rules) {
-        const parts = rule.split(",");
-        // 规则的最后一个有效字段（排除 no-resolve 标记）即为命中的目标
-        const target =
-            parts[parts.length - 1] === "no-resolve"
-                ? parts[parts.length - 2]
-                : parts[parts.length - 1];
+	for (const rule of rules) {
+		const parts = rule.split(",");
+		// 规则的最后一个有效字段（排除 no-resolve 标记）即为命中的目标
+		const target =
+			parts[parts.length - 1] === "no-resolve" ? parts[parts.length - 2] : parts[parts.length - 1];
 
-        if (target && !BUILT_IN_POLICIES.has(target)) names.add(target);
-    }
+		if (target && !BUILT_IN_POLICIES.has(target)) names.add(target);
+	}
 
-    return names;
+	return names;
 }
 
 /** 裁剪代理组所需的订阅信息。 */
 export interface GroupFilterContext {
-    /** 实际生成了地区组的地区名（不含「节点」后缀）。 */
-    countryNames: string[];
-    /** 订阅中的真实节点名称，用于区分节点与代理组引用。 */
-    allProxyNames: Set<string>;
+	/** 实际生成了地区组的地区名（不含「节点」后缀）。 */
+	countryNames: string[];
+	/** 订阅中的真实节点名称，用于区分节点与代理组引用。 */
+	allProxyNames: Set<string>;
 }
 
 /**
@@ -117,38 +115,36 @@ export interface GroupFilterContext {
  * @param context - 详见 `GroupFilterContext`
  */
 export function filterProxyGroupsByRules(
-    groups: ProxyGroup[],
-    rules: string[],
-    context: GroupFilterContext
+	groups: ProxyGroup[],
+	rules: string[],
+	context: GroupFilterContext
 ): ProxyGroup[] {
-    const activeNames = getActiveProxyGroupNames(rules);
-    const countryGroupNames = new Set(context.countryNames.map(countryGroupName));
+	const activeNames = getActiveProxyGroupNames(rules);
+	const countryGroupNames = new Set(context.countryNames.map(countryGroupName));
 
-    const kept = groups.filter((group) => {
-        const name = group.name;
-        return (
-            INFRASTRUCTURE_GROUPS.has(name) || countryGroupNames.has(name) || activeNames.has(name)
-        );
-    });
+	const kept = groups.filter((group) => {
+		const name = group.name;
+		return INFRASTRUCTURE_GROUPS.has(name) || countryGroupNames.has(name) || activeNames.has(name);
+	});
 
-    const keptNames = new Set(kept.map((group) => group.name));
+	const keptNames = new Set(kept.map((group) => group.name));
 
-    for (const group of kept) {
-        if (!group.proxies) continue;
+	for (const group of kept) {
+		if (!group.proxies) continue;
 
-        group.proxies = group.proxies.filter(
-            (candidate) =>
-                BUILT_IN_POLICIES.has(candidate) ||
-                context.allProxyNames.has(candidate) ||
-                keptNames.has(candidate)
-        );
+		group.proxies = group.proxies.filter(
+			(candidate) =>
+				BUILT_IN_POLICIES.has(candidate) ||
+				context.allProxyNames.has(candidate) ||
+				keptNames.has(candidate)
+		);
 
-        if (group.proxies.length === 0 && !group["include-all"]) {
-            group.proxies = ["DIRECT"];
-        }
-    }
+		if (group.proxies.length === 0 && !group["include-all"]) {
+			group.proxies = ["DIRECT"];
+		}
+	}
 
-    return kept;
+	return kept;
 }
 
 /**
@@ -157,14 +153,14 @@ export function filterProxyGroupsByRules(
  * @param rules - 过滤后的最终规则列表
  */
 export function filterRuleSetsByRules<T extends Record<string, unknown>>(
-    ruleProviders: T,
-    rules: string[]
+	ruleProviders: T,
+	rules: string[]
 ): T {
-    const usedNames = new Set(
-        rules.filter((rule) => rule.startsWith("RULE-SET,")).map((rule) => rule.split(",")[1])
-    );
+	const usedNames = new Set(
+		rules.filter((rule) => rule.startsWith("RULE-SET,")).map((rule) => rule.split(",")[1])
+	);
 
-    return Object.fromEntries(
-        Object.entries(ruleProviders).filter(([name]) => usedNames.has(name))
-    ) as T;
+	return Object.fromEntries(
+		Object.entries(ruleProviders).filter(([name]) => usedNames.has(name))
+	) as T;
 }

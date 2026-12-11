@@ -26,18 +26,18 @@ export type HonkEntryArgs = ScriptArgs & HonkScriptArgs;
  * @param requestContext - Sub-Store 暴露的 `$options._req`；用于反推服务基础地址
  */
 export function buildHonkFromConfig(
-    config: ClashConfig,
-    args: HonkEntryArgs,
-    fileContext: HonkFileContext | null = null,
-    requestContext: HonkRequestContext | null = null
+	config: ClashConfig,
+	args: HonkEntryArgs,
+	fileContext: HonkFileContext | null = null,
+	requestContext: HonkRequestContext | null = null
 ): string {
-    if (!config.proxies || !Array.isArray(config.proxies)) {
-        throw new Error("[powerfullz 的 honk 覆写] 错误：Clash 配置中缺少有效的 proxies 字段");
-    }
+	if (!config.proxies || !Array.isArray(config.proxies)) {
+		throw new Error("[powerfullz 的 honk 覆写] 错误：Clash 配置中缺少有效的 proxies 字段");
+	}
 
-    const flags = buildFeatureFlags(args);
-    const opts = buildHonkRuntimeOptions(args, flags, fileContext, requestContext);
-    const nodes = analyzeNodes(config.proxies, flags.countryThreshold, flags.preferPatterns);
+	const flags = buildFeatureFlags(args);
+	const opts = buildHonkRuntimeOptions(args, flags, fileContext, requestContext);
+	const nodes = analyzeNodes(config.proxies, flags.countryThreshold, flags.preferPatterns);
 
-    return buildHonkDae({ flags, opts, nodes }, INLINED_HONK_RULESETS);
+	return buildHonkDae({ flags, opts, nodes }, INLINED_HONK_RULESETS);
 }

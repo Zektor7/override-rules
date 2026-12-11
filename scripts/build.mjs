@@ -11,41 +11,41 @@ execFileSync(process.execPath, ["scripts/generate-honk-rulesets.mjs"], { stdio: 
  * @param {string} entryPath
  */
 function extractBanner(entryPath) {
-    const code = fs.readFileSync(entryPath, "utf8");
-    const match = code.match(/\/\*![\s\S]*?\*\//);
-    return match ? match[0] : "";
+	const code = fs.readFileSync(entryPath, "utf8");
+	const match = code.match(/\/\*![\s\S]*?\*\//);
+	return match ? match[0] : "";
 }
 
 const entries = [
-    { input: "main.ts", base: "convert" },
-    { input: "main-honk.ts", base: "convert-honk" },
+	{ input: "main.ts", base: "convert" },
+	{ input: "main-honk.ts", base: "convert-honk" },
 ];
 
 const commonOptions = {
-    bundle: true,
-    platform: "neutral",
-    format: "iife",
-    target: "ES2025",
-    legalComments: "none",
-    charset: "utf8",
+	bundle: true,
+	platform: "neutral",
+	format: "iife",
+	target: "ES2025",
+	legalComments: "none",
+	charset: "utf8",
 };
 
 const jobs = [];
 for (const { input, base } of entries) {
-    const banner = extractBanner(input);
-    const opts = { ...commonOptions, entryPoints: [input], banner: { js: banner } };
-    jobs.push(esbuild.build({ ...opts, outfile: `${base}.js` }));
-    jobs.push(
-        esbuild.build({
-            ...opts,
-            minify: true,
-            outfile: `${base}.min.js`,
-            drop: ["debugger"],
-        })
-    );
+	const banner = extractBanner(input);
+	const opts = { ...commonOptions, entryPoints: [input], banner: { js: banner } };
+	jobs.push(esbuild.build({ ...opts, outfile: `${base}.js` }));
+	jobs.push(
+		esbuild.build({
+			...opts,
+			minify: true,
+			outfile: `${base}.min.js`,
+			drop: ["debugger"],
+		})
+	);
 }
 
 Promise.all(jobs).catch((err) => {
-    console.error(err);
-    process.exit(1);
+	console.error(err);
+	process.exit(1);
 });

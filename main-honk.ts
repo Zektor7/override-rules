@@ -88,7 +88,7 @@ declare const $file: HonkFileContext | null | undefined;
 
 /** Sub-Store 在文件作用域注入的 `$options`；`_req` 是当前请求的快照。 */
 interface HonkScriptOptions {
-    _req?: unknown;
+	_req?: unknown;
 }
 
 declare const $options: HonkScriptOptions | null | undefined;
@@ -103,11 +103,11 @@ declare const input: unknown;
 
 /** 读取脚本环境传入的参数；未检测到时返回空对象以使用默认值。 */
 function readRawArgs(): HonkEntryArgs {
-    try {
-        return $arguments;
-    } catch {
-        return {};
-    }
+	try {
+		return $arguments;
+	} catch {
+		return {};
+	}
 }
 
 /**
@@ -117,29 +117,29 @@ function readRawArgs(): HonkEntryArgs {
  * 非文件场景下不存在。用 `typeof` 守卫（对未声明标识符也安全）避免引用错误。
  */
 function readFileContext(): HonkFileContext | null {
-    try {
-        if (typeof $file !== "undefined" && $file != null) {
-            return $file;
-        }
-    } catch {
-        // 沙箱无此变量时忽略
-    }
-    return null;
+	try {
+		if (typeof $file !== "undefined" && $file != null) {
+			return $file;
+		}
+	} catch {
+		// 沙箱无此变量时忽略
+	}
+	return null;
 }
 
 /** 读取 `$options._req`（当前请求快照），用于反推 SubStore 服务的基础地址。 */
 function readRequestContext(): HonkRequestContext | null {
-    try {
-        if (typeof $options !== "undefined" && $options != null) {
-            const req = $options._req;
-            if (typeof req === "object" && req !== null) {
-                return req;
-            }
-        }
-    } catch {
-        // 沙箱无此变量时忽略
-    }
-    return null;
+	try {
+		if (typeof $options !== "undefined" && $options != null) {
+			const req = $options._req;
+			if (typeof req === "object" && req !== null) {
+				return req;
+			}
+		}
+	} catch {
+		// 沙箱无此变量时忽略
+	}
+	return null;
 }
 
 /**
@@ -149,11 +149,11 @@ function readRequestContext(): HonkRequestContext | null {
  * 独立运行（单元测试、自建工具链）时它是未声明标识符。
  */
 function isSubStoreScope(): boolean {
-    try {
-        return typeof $arguments !== "undefined";
-    } catch {
-        return false;
-    }
+	try {
+		return typeof $arguments !== "undefined";
+	} catch {
+		return false;
+	}
 }
 
 /**
@@ -164,23 +164,23 @@ function isSubStoreScope(): boolean {
  * 都会重新注册自己的 `main`，因此不会影响它自己的链路。
  */
 function suppressGlobalMainLookup(): void {
-    const scope = globalThis as Record<string, unknown>;
-    if (typeof scope.main === "function") {
-        scope.main = undefined;
-    }
+	const scope = globalThis as Record<string, unknown>;
+	if (typeof scope.main === "function") {
+		scope.main = undefined;
+	}
 }
 
 /** 脚本被挂在订阅/组合订阅（节点列表）上时给出提示：这里不会生效。 */
 function warnWrongScope(): void {
-    const scope = globalThis as Record<string, unknown>;
-    if (scope.__honkScopeWarned) return;
-    scope.__honkScopeWarned = true;
-    if (typeof console !== "undefined" && typeof console.warn === "function") {
-        console.warn(
-            "[powerfullz 的 honk 覆写] 脚本被挂在节点列表上，这里不会生效；" +
-                "请把它挂到「文件」上（类型选「Clash Config」，来源选你的组合订阅）。"
-        );
-    }
+	const scope = globalThis as Record<string, unknown>;
+	if (scope.__honkScopeWarned) return;
+	scope.__honkScopeWarned = true;
+	if (typeof console !== "undefined" && typeof console.warn === "function") {
+		console.warn(
+			"[powerfullz 的 honk 覆写] 脚本被挂在节点列表上，这里不会生效；" +
+				"请把它挂到「文件」上（类型选「Clash Config」，来源选你的组合订阅）。"
+		);
+	}
 }
 
 /**
@@ -193,12 +193,12 @@ function warnWrongScope(): void {
  * @param requestContext - SubStore 暴露的 `$options._req`；非 SubStore 环境传空
  */
 export function runHonkEntry(
-    config: ClashConfig,
-    rawArgs: HonkEntryArgs,
-    fileContext: HonkFileContext | null = null,
-    requestContext: HonkRequestContext | null = null
+	config: ClashConfig,
+	rawArgs: HonkEntryArgs,
+	fileContext: HonkFileContext | null = null,
+	requestContext: HonkRequestContext | null = null
 ): string {
-    return buildHonkFromConfig(config, rawArgs, fileContext, requestContext);
+	return buildHonkFromConfig(config, rawArgs, fileContext, requestContext);
 }
 
 /**
@@ -206,21 +206,21 @@ export function runHonkEntry(
  * 写回 `$content`。Sub-Store 随后会把它当作响应体原样输出。
  */
 function applyFileScope(): void {
-    if (typeof $content === "undefined") {
-        // 节点列表作用域：脚本不会生效，提示用户挂到「文件」上。
-        if (typeof input !== "undefined") {
-            warnWrongScope();
-        }
-        return;
-    }
+	if (typeof $content === "undefined") {
+		// 节点列表作用域：脚本不会生效，提示用户挂到「文件」上。
+		if (typeof input !== "undefined") {
+			warnWrongScope();
+		}
+		return;
+	}
 
-    const fileContext = readFileContext();
-    if (fileContext?.type === "mihomoConfig" || fileContext?.type === "mihomoProfile") {
-        // Sub-Store 在这类文件下会用 `main()` 的返回值覆盖 $content，先把它禁掉。
-        suppressGlobalMainLookup();
-    }
+	const fileContext = readFileContext();
+	if (fileContext?.type === "mihomoConfig" || fileContext?.type === "mihomoProfile") {
+		// Sub-Store 在这类文件下会用 `main()` 的返回值覆盖 $content，先把它禁掉。
+		suppressGlobalMainLookup();
+	}
 
-    $content = buildHonkFileScope($content, readRawArgs(), fileContext, readRequestContext());
+	$content = buildHonkFileScope($content, readRawArgs(), fileContext, readRequestContext());
 }
 
 /**
@@ -229,12 +229,12 @@ function applyFileScope(): void {
  * @param config - 上游订阅配置（Sub-Store 解析后的 Clash 对象）
  */
 function main(config: ClashConfig): string {
-    return runHonkEntry(config, readRawArgs(), readFileContext(), readRequestContext());
+	return runHonkEntry(config, readRawArgs(), readFileContext(), readRequestContext());
 }
 
 if (isSubStoreScope()) {
-    // Sub-Store 作用域：走文件通道，不注册全局 main（否则会被 YAML 化）。
-    applyFileScope();
+	// Sub-Store 作用域：走文件通道，不注册全局 main（否则会被 YAML 化）。
+	applyFileScope();
 } else {
-    (globalThis as Record<string, unknown>).main = main;
+	(globalThis as Record<string, unknown>).main = main;
 }

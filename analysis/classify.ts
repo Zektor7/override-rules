@@ -22,64 +22,64 @@ const MIN_REGION_GROUPS = 2;
  * 因此带 `dialer-proxy: "前置代理"` 的节点是落地节点（目标节点），其余为非落地节点。
  */
 function splitByLanding(nodes: ProxyNode[]): {
-    landingNodes: ProxyNode[];
-    nonLandingNodes: ProxyNode[];
+	landingNodes: ProxyNode[];
+	nonLandingNodes: ProxyNode[];
 } {
-    const landingNodes: ProxyNode[] = [];
-    const nonLandingNodes: ProxyNode[] = [];
+	const landingNodes: ProxyNode[] = [];
+	const nonLandingNodes: ProxyNode[] = [];
 
-    for (const node of nodes) {
-        if (node["dialer-proxy"] === PROXY_GROUPS.FRONT_PROXY) {
-            landingNodes.push(node);
-        } else {
-            nonLandingNodes.push(node);
-        }
-    }
+	for (const node of nodes) {
+		if (node["dialer-proxy"] === PROXY_GROUPS.FRONT_PROXY) {
+			landingNodes.push(node);
+		} else {
+			nonLandingNodes.push(node);
+		}
+	}
 
-    return { landingNodes, nonLandingNodes };
+	return { landingNodes, nonLandingNodes };
 }
 
 /**
  * 按 `countriesMeta` 中定义的地区归类节点，命中首个地区即停止，并排除误匹配。
  */
 function collectCountries(nodes: ProxyNode[]): Record<string, ProxyNode[]> {
-    const countryNodes = new Map<string, ProxyNode[]>();
+	const countryNodes = new Map<string, ProxyNode[]>();
 
-    for (const node of nodes) {
-        for (const [country, regex] of Object.entries(countryRegexMap)) {
-            if (!regex.test(node.name)) continue;
-            if (countryExcludeRegexMap[country]?.test(node.name)) continue;
+	for (const node of nodes) {
+		for (const [country, regex] of Object.entries(countryRegexMap)) {
+			if (!regex.test(node.name)) continue;
+			if (countryExcludeRegexMap[country]?.test(node.name)) continue;
 
-            const bucket = countryNodes.get(country);
-            if (bucket) {
-                bucket.push(node);
-            } else {
-                countryNodes.set(country, [node]);
-            }
-            break;
-        }
-    }
+			const bucket = countryNodes.get(country);
+			if (bucket) {
+				bucket.push(node);
+			} else {
+				countryNodes.set(country, [node]);
+			}
+			break;
+		}
+	}
 
-    return Object.fromEntries(countryNodes);
+	return Object.fromEntries(countryNodes);
 }
 
 /** 筛选出所有匹配低倍率正则的节点。 */
 function collectLowCost(nodes: ProxyNode[]): ProxyNode[] {
-    return nodes.filter((node) => LOW_COST_NODE_MATCHER.regex.test(node.name));
+	return nodes.filter((node) => LOW_COST_NODE_MATCHER.regex.test(node.name));
 }
 
 /** 筛选出所有 Tailscale 节点。 */
 function isTailscaleNode(node: ProxyNode): boolean {
-    return node.type === "tailscale";
+	return node.type === "tailscale";
 }
 
 function collectTailscale(nodes: ProxyNode[]): ProxyNode[] {
-    return nodes.filter(isTailscaleNode);
+	return nodes.filter(isTailscaleNode);
 }
 
 /** 过滤掉 Tailscale 节点，得到可进入常规代理选择列表的节点。 */
 function excludeTailscale(nodes: ProxyNode[]): ProxyNode[] {
-    return nodes.filter((node) => !isTailscaleNode(node));
+	return nodes.filter((node) => !isTailscaleNode(node));
 }
 
 /**
@@ -89,46 +89,44 @@ function excludeTailscale(nodes: ProxyNode[]): ProxyNode[] {
  * @param preferPatterns - `prefer` 参数解析出的优先节点模式（本 Fork 新增），不传时不做优先匹配
  */
 export function analyzeNodes(
-    nodes: ProxyNode[],
-    threshold: number,
-    preferPatterns: string[] | null = null
+	nodes: ProxyNode[],
+	threshold: number,
+	preferPatterns: string[] | null = null
 ): NodeAnalysis {
-    // 上游配置未经校验；无名称或空名称的节点无法通过 Mihomo 启动检查，统一在此丢弃。
-    const validNodes = nodes.filter(
-        (node) => typeof node.name === "string" && node.name.length > 0
-    );
-    const { landingNodes, nonLandingNodes } = splitByLanding(validNodes);
-    // 只要出现落地节点就启用落地相关代理组；全落地时非落地候选自然为空。
-    const landing = landingNodes.length > 0;
-    const tailscaleNodes = collectTailscale(validNodes);
+	// 上游配置未经校验；无名称或空名称的节点无法通过 Mihomo 启动检查，统一在此丢弃。
+	const validNodes = nodes.filter((node) => typeof node.name === "string" && node.name.length > 0);
+	const { landingNodes, nonLandingNodes } = splitByLanding(validNodes);
+	// 只要出现落地节点就启用落地相关代理组；全落地时非落地候选自然为空。
+	const landing = landingNodes.length > 0;
+	const tailscaleNodes = collectTailscale(validNodes);
 
-    // 链式代理激活时，国家/低倍率分类只扫描非落地节点；Tailscale 节点不参与常规分类。
-    const scopedNodes = excludeTailscale(landing ? nonLandingNodes : validNodes);
-    const countryNodes = collectCountries(scopedNodes);
-    const countryNames = getActiveCountryNames(countryNodes, threshold);
-    const lowCostNodes = collectLowCost(scopedNodes);
+	// 链式代理激活时，国家/低倍率分类只扫描非落地节点；Tailscale 节点不参与常规分类。
+	const scopedNodes = excludeTailscale(landing ? nonLandingNodes : validNodes);
+	const countryNodes = collectCountries(scopedNodes);
+	const countryNames = getActiveCountryNames(countryNodes, threshold);
+	const lowCostNodes = collectLowCost(scopedNodes);
 
-    const regionLayout: RegionLayout =
-        countryNames.length >= MIN_REGION_GROUPS
-            ? { mode: "grouped", groupedCountries: countryNames, flattenedNodes: [] }
-            : {
-                  mode: "flattened",
-                  groupedCountries: [],
-                  flattenedNodes: excludeTailscale(nonLandingNodes),
-              };
+	const regionLayout: RegionLayout =
+		countryNames.length >= MIN_REGION_GROUPS
+			? { mode: "grouped", groupedCountries: countryNames, flattenedNodes: [] }
+			: {
+					mode: "flattened",
+					groupedCountries: [],
+					flattenedNodes: excludeTailscale(nonLandingNodes),
+				};
 
-    return {
-        allNodes: validNodes,
-        manualNames: excludeTailscale(validNodes).map((node) => node.name),
-        landingNodes,
-        nonLandingNodes,
-        landing,
-        countryNodes,
-        countryNames,
-        regionLayout,
-        lowCostNodes,
-        tailscaleNodes,
-        hasTailscale: tailscaleNodes.length > 0,
-        preferNodes: collectPreferNodes(excludeTailscale(validNodes), preferPatterns),
-    };
+	return {
+		allNodes: validNodes,
+		manualNames: excludeTailscale(validNodes).map((node) => node.name),
+		landingNodes,
+		nonLandingNodes,
+		landing,
+		countryNodes,
+		countryNames,
+		regionLayout,
+		lowCostNodes,
+		tailscaleNodes,
+		hasTailscale: tailscaleNodes.length > 0,
+		preferNodes: collectPreferNodes(excludeTailscale(validNodes), preferPatterns),
+	};
 }
