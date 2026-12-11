@@ -24,32 +24,32 @@ const INTERNAL_DOMAIN_SUFFIX = "nip.io";
 
 /** 渲染完整的 `dns {}` 段（含首尾大括号）。 */
 export function buildHonkDns(flags: FeatureFlags, opts: HonkRuntimeOptions): string[] {
-    // 请求路由：第一条命中即生效。私有域名走 default，其余按 geosite 分流。
-    const requestLines = [
-        `            qname(suffix: ${INTERNAL_DOMAIN_SUFFIX}) -> default`,
-        "            qname(geosite: cn, geosite: microsoft@cn, geosite: apple@cn) -> default",
-        "            qname(geosite: geolocation-!cn) -> remote",
-        "            fallback: remote",
-    ];
+	// 请求路由：第一条命中即生效。私有域名走 default，其余按 geosite 分流。
+	const requestLines = [
+		`            qname(suffix: ${INTERNAL_DOMAIN_SUFFIX}) -> default`,
+		"            qname(geosite: cn, geosite: microsoft@cn, geosite: apple@cn) -> default",
+		"            qname(geosite: geolocation-!cn) -> remote",
+		"            fallback: remote",
+	];
 
-    return [
-        "dns {",
-        `    client_subnet: ${opts.dnsClientSubnet}`,
-        // 偏好 IPv4，但 IPv6 仍然可用（不写 ipversion_prefer 即 both）。
-        ...(flags.ipv6Enabled ? [] : ["    ipversion_prefer: 4"]),
-        "    upstream {",
-        `        default: '${opts.dnsDefaultUpstream}' -> direct`,
-        `        remote: '${opts.dnsRemoteUpstream}' -> ${opts.dnsRemoteExit}`,
-        "    }",
-        "    routing {",
-        "        request {",
-        ...requestLines,
-        "        }",
-        "        response {",
-        "            upstream(remote) && ip(geoip: cn) -> default",
-        "            fallback: accept",
-        "        }",
-        "    }",
-        "}",
-    ];
+	return [
+		"dns {",
+		`    client_subnet: ${opts.dnsClientSubnet}`,
+		// 偏好 IPv4，但 IPv6 仍然可用（不写 ipversion_prefer 即 both）。
+		...(flags.ipv6Enabled ? [] : ["    ipversion_prefer: 4"]),
+		"    upstream {",
+		`        default: '${opts.dnsDefaultUpstream}' -> direct`,
+		`        remote: '${opts.dnsRemoteUpstream}' -> ${opts.dnsRemoteExit}`,
+		"    }",
+		"    routing {",
+		"        request {",
+		...requestLines,
+		"        }",
+		"        response {",
+		"            upstream(remote) && ip(geoip: cn) -> default",
+		"            fallback: accept",
+		"        }",
+		"    }",
+		"}",
+	];
 }

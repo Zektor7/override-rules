@@ -14,12 +14,12 @@ import type { ProxyNode } from "../types/proxy";
 
 /** honk 侧一个地区组的归类结果。 */
 export interface HonkRegionGroup {
-    /** honk 组名（ISO 3166-1 alpha-2），如 `HK` / `AE` / `BR`。 */
-    tag: string;
-    /** 命中的中文国名；同一组可能有多个别名（「马来」与「马来西亚」）。 */
-    names: string[];
-    /** 归入该地区的节点。 */
-    nodes: ProxyNode[];
+	/** honk 组名（ISO 3166-1 alpha-2），如 `HK` / `AE` / `BR`。 */
+	tag: string;
+	/** 命中的中文国名；同一组可能有多个别名（「马来」与「马来西亚」）。 */
+	names: string[];
+	/** 归入该地区的节点。 */
+	nodes: ProxyNode[];
 }
 
 /**
@@ -29,18 +29,18 @@ export interface HonkRegionGroup {
  * @param nodes - 上游订阅的全部节点
  */
 export function classifyHonkRegions(nodes: ProxyNode[]): HonkRegionGroup[] {
-    const claimed = new Set<string>();
-    const groups: HonkRegionGroup[] = [];
+	const claimed = new Set<string>();
+	const groups: HonkRegionGroup[] = [];
 
-    for (const [country, tag] of HONK_COUNTRIES) {
-        const matched = nodes.filter((node) => {
-            if (!node.name || claimed.has(node.name)) return false;
-            return node.name.includes(country);
-        });
-        if (matched.length === 0) continue;
-        matched.forEach((node) => claimed.add(node.name));
-        groups.push({ tag, names: [country], nodes: matched });
-    }
+	for (const [country, tag] of HONK_COUNTRIES) {
+		const matched = nodes.filter((node) => {
+			if (!node.name || claimed.has(node.name)) return false;
+			return node.name.includes(country);
+		});
+		if (matched.length === 0) continue;
+		matched.forEach((node) => claimed.add(node.name));
+		groups.push({ tag, names: [country], nodes: matched });
+	}
 
-    return groups;
+	return groups;
 }

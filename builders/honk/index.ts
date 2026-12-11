@@ -11,8 +11,8 @@ import type { HonkBuildContext, InlineRuleSetMap } from "../../types/honk";
 
 /** 一步生成完整 `config.dae` 文本；语义与 `renderHonkConfig` 相同，命名对外更直观。 */
 export function buildHonkDae(
-    ctx: HonkBuildContext,
-    inlinedRuleSets: InlineRuleSetMap = {}
+	ctx: HonkBuildContext,
+	inlinedRuleSets: InlineRuleSetMap = {}
 ): string {
-    return renderHonkConfig(ctx, inlinedRuleSets);
+	return renderHonkConfig(ctx, inlinedRuleSets);
 }

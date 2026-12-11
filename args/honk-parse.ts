@@ -17,17 +17,17 @@ import { HONK_POLICIES, isHonkPolicy } from "../data/honk-groups";
 import { parseBool, parseNumber } from "../utils/common";
 import type { FeatureFlags } from "../types/args";
 import type {
-    HonkFileContext,
-    HonkRequestContext,
-    HonkRuntimeOptions,
-    HonkScriptArgs,
+	HonkFileContext,
+	HonkRequestContext,
+	HonkRuntimeOptions,
+	HonkScriptArgs,
 } from "../types/honk";
 
 /** 取字符串：空/仅空白视为未提供，回退到 `fallback`。 */
 function readString(raw: string | undefined, fallback: string): string {
-    if (raw === undefined) return fallback;
-    const trimmed = raw.trim();
-    return trimmed.length > 0 ? trimmed : fallback;
+	if (raw === undefined) return fallback;
+	const trimmed = raw.trim();
+	return trimmed.length > 0 ? trimmed : fallback;
 }
 
 /**
@@ -35,19 +35,19 @@ function readString(raw: string | undefined, fallback: string): string {
  * 解码失败时保留原文，避免把非法编码整体吞掉。
  */
 function readSubscriptionUrl(raw: string | undefined): string {
-    const value = readString(raw, HONK_ARG_DEFAULTS.subscriptionUrl);
-    if (value === HONK_ARG_DEFAULTS.subscriptionUrl) return value;
-    try {
-        return decodeURIComponent(value);
-    } catch {
-        return value;
-    }
+	const value = readString(raw, HONK_ARG_DEFAULTS.subscriptionUrl);
+	if (value === HONK_ARG_DEFAULTS.subscriptionUrl) return value;
+	try {
+		return decodeURIComponent(value);
+	} catch {
+		return value;
+	}
 }
 
 /** 取布尔：`undefined` 走默认值；否则交给 `parseBool` 处理 `true/false/1/0`。 */
 function readBool(raw: string | undefined, fallback: boolean): boolean {
-    if (raw === undefined) return fallback;
-    return parseBool(raw, fallback);
+	if (raw === undefined) return fallback;
+	return parseBool(raw, fallback);
 }
 
 /**
@@ -55,22 +55,22 @@ function readBool(raw: string | undefined, fallback: boolean): boolean {
  * 与 `readSubscriptionUrl` 不同，这里用空串做 fallback，避免占位 URL 被误当成基础地址。
  */
 function readBaseUrl(raw: string | undefined): string {
-    const value = readString(raw, "");
-    if (!value) return value;
-    try {
-        return decodeURIComponent(value);
-    } catch {
-        return value;
-    }
+	const value = readString(raw, "");
+	if (!value) return value;
+	try {
+		return decodeURIComponent(value);
+	} catch {
+		return value;
+	}
 }
 
 /** 去掉结尾多余斜杠，保证与 `/download/...` 拼接时不出现双斜杠。 */
 function trimTrailingSlashes(base: string): string {
-    let trimmed = base.trim();
-    while (trimmed.endsWith("/")) {
-        trimmed = trimmed.slice(0, -1);
-    }
-    return trimmed;
+	let trimmed = base.trim();
+	while (trimmed.endsWith("/")) {
+		trimmed = trimmed.slice(0, -1);
+	}
+	return trimmed;
 }
 
 /**
@@ -81,14 +81,14 @@ function trimTrailingSlashes(base: string): string {
  * `local` / `remote` / `none` 等来源没有独立的可重拉地址，返回 `null` 表示无法自动关联。
  */
 function buildDownloadUrl(base: string, sourceType: string, sourceName: string): string | null {
-    const trimmed = trimTrailingSlashes(base);
-    if (sourceType === "collection") {
-        return `${trimmed}/download/collection/${sourceName}`;
-    }
-    if (sourceType === "subscription") {
-        return `${trimmed}/download/${sourceName}`;
-    }
-    return null;
+	const trimmed = trimTrailingSlashes(base);
+	if (sourceType === "collection") {
+		return `${trimmed}/download/collection/${sourceName}`;
+	}
+	if (sourceType === "subscription") {
+		return `${trimmed}/download/${sourceName}`;
+	}
+	return null;
 }
 
 /**
@@ -99,25 +99,25 @@ function buildDownloadUrl(base: string, sourceType: string, sourceName: string):
  * SubStore 的输出格式）后直接可用。非下载链接（外部 Clash 配置等）返回 `null`。
  */
 function readDownloadUrlFromFile(fileContext: HonkFileContext | null): string | null {
-    const raw = fileContext?.url?.trim();
-    if (!raw) return null;
-    if (!/\/download\/(?:collection\/)?[^/?#]+/.test(raw)) return null;
-    return raw.split("#")[0].split("?")[0];
+	const raw = fileContext?.url?.trim();
+	if (!raw) return null;
+	if (!/\/download\/(?:collection\/)?[^/?#]+/.test(raw)) return null;
+	return raw.split("#")[0].split("?")[0];
 }
 
 /** 读取请求头（大小写不敏感，多值时取第一个）。 */
 function readHeader(
-    headers: Record<string, string | string[] | undefined> | undefined,
-    name: string
+	headers: Record<string, string | string[] | undefined> | undefined,
+	name: string
 ): string | undefined {
-    if (!headers) return undefined;
-    const target = name.toLowerCase();
-    for (const [key, value] of Object.entries(headers)) {
-        if (key.toLowerCase() !== target) continue;
-        if (Array.isArray(value)) return value[0];
-        return value;
-    }
-    return undefined;
+	if (!headers) return undefined;
+	const target = name.toLowerCase();
+	for (const [key, value] of Object.entries(headers)) {
+		if (key.toLowerCase() !== target) continue;
+		if (Array.isArray(value)) return value[0];
+		return value;
+	}
+	return undefined;
 }
 
 /**
@@ -129,35 +129,35 @@ function readHeader(
  * 其余按 `http` 处理（局域网自建 Sub-Store 的常见形态）。
  */
 function deriveBaseFromRequest(requestContext: HonkRequestContext | null): string {
-    const raw = requestContext?.url?.trim();
-    if (!raw) return "";
+	const raw = requestContext?.url?.trim();
+	if (!raw) return "";
 
-    const headers = requestContext?.headers;
-    let protocol = "";
-    let host = "";
-    let path = "";
+	const headers = requestContext?.headers;
+	let protocol = "";
+	let host = "";
+	let path = "";
 
-    if (/^https?:\/\//i.test(raw)) {
-        try {
-            const parsed = new URL(raw);
-            protocol = parsed.protocol.replace(":", "");
-            host = parsed.host;
-            path = parsed.pathname;
-        } catch {
-            return "";
-        }
-    } else {
-        path = raw.split("?")[0];
-        host = readHeader(headers, "host") ?? "";
-        if (!host) return "";
-        const forwarded = readHeader(headers, "x-forwarded-proto");
-        const trimmed = forwarded?.split(",")[0]?.trim();
-        protocol = trimmed && trimmed.length > 0 ? trimmed : "http";
-    }
+	if (/^https?:\/\//i.test(raw)) {
+		try {
+			const parsed = new URL(raw);
+			protocol = parsed.protocol.replace(":", "");
+			host = parsed.host;
+			path = parsed.pathname;
+		} catch {
+			return "";
+		}
+	} else {
+		path = raw.split("?")[0];
+		host = readHeader(headers, "host") ?? "";
+		if (!host) return "";
+		const forwarded = readHeader(headers, "x-forwarded-proto");
+		const trimmed = forwarded?.split(",")[0]?.trim();
+		protocol = trimmed && trimmed.length > 0 ? trimmed : "http";
+	}
 
-    const matched = /^(.*)\/(?:api|share)\/file\/[^/]*$/.exec(path);
-    const basePath = matched ? matched[1] : "";
-    return `${protocol}://${host}${basePath}`;
+	const matched = /^(.*)\/(?:api|share)\/file\/[^/]*$/.exec(path);
+	const basePath = matched ? matched[1] : "";
+	return `${protocol}://${host}${basePath}`;
 }
 
 /**
@@ -168,25 +168,25 @@ function deriveBaseFromRequest(requestContext: HonkRequestContext | null): strin
  * 4. 占位 URL（提示用户手动替换）。
  */
 function resolveSubscriptionUrl(
-    args: HonkScriptArgs,
-    fileContext: HonkFileContext | null,
-    requestContext: HonkRequestContext | null
+	args: HonkScriptArgs,
+	fileContext: HonkFileContext | null,
+	requestContext: HonkRequestContext | null
 ): string {
-    const explicit = readSubscriptionUrl(args.subscription);
-    if (explicit !== HONK_ARG_DEFAULTS.subscriptionUrl) return explicit;
+	const explicit = readSubscriptionUrl(args.subscription);
+	if (explicit !== HONK_ARG_DEFAULTS.subscriptionUrl) return explicit;
 
-    const fromFile = readDownloadUrlFromFile(fileContext);
-    if (fromFile) return fromFile;
+	const fromFile = readDownloadUrlFromFile(fileContext);
+	if (fromFile) return fromFile;
 
-    const base = readBaseUrl(args["sub-base"]) || deriveBaseFromRequest(requestContext);
-    const sourceType = fileContext?.sourceType;
-    const sourceName = fileContext?.sourceName;
-    if (base && sourceType && sourceName) {
-        const url = buildDownloadUrl(base, sourceType, sourceName);
-        if (url) return url;
-    }
+	const base = readBaseUrl(args["sub-base"]) || deriveBaseFromRequest(requestContext);
+	const sourceType = fileContext?.sourceType;
+	const sourceName = fileContext?.sourceName;
+	if (base && sourceType && sourceName) {
+		const url = buildDownloadUrl(base, sourceType, sourceName);
+		if (url) return url;
+	}
 
-    return HONK_ARG_DEFAULTS.subscriptionUrl;
+	return HONK_ARG_DEFAULTS.subscriptionUrl;
 }
 
 /**
@@ -194,12 +194,12 @@ function resolveSubscriptionUrl(
  * honk 明确 `tolerance >= 1ms`、`idle_timeout` 允许 0（每次选择后进入空闲）。
  */
 function readPositiveInt(raw: string | undefined): number | null {
-    if (raw === undefined) return null;
-    const trimmed = raw.trim();
-    if (trimmed.length === 0) return null;
-    const parsed = parseNumber(trimmed, Number.NaN);
-    if (Number.isNaN(parsed) || parsed < 0) return null;
-    return parsed;
+	if (raw === undefined) return null;
+	const trimmed = raw.trim();
+	if (trimmed.length === 0) return null;
+	const parsed = parseNumber(trimmed, Number.NaN);
+	if (Number.isNaN(parsed) || parsed < 0) return null;
+	return parsed;
 }
 
 /**
@@ -211,14 +211,14 @@ function readPositiveInt(raw: string | undefined): number | null {
  * 只传 policy 的用户拿到精确策略；都不传时 honk 侧走推荐的 score。
  */
 function readPolicy(raw: string | undefined, flags: FeatureFlags): string {
-    const fallback = HONK_POLICIES[flags.groupType];
-    if (raw === undefined) return fallback;
-    const trimmed = raw.trim().toLowerCase();
-    if (trimmed.length === 0) return fallback;
-    // fixed(N) 保留括号后缀，honk 解析器会自己处理。
-    if (/^fixed\(\d+\)$/.test(trimmed)) return trimmed;
-    if (isHonkPolicy(trimmed)) return trimmed;
-    return fallback;
+	const fallback = HONK_POLICIES[flags.groupType];
+	if (raw === undefined) return fallback;
+	const trimmed = raw.trim().toLowerCase();
+	if (trimmed.length === 0) return fallback;
+	// fixed(N) 保留括号后缀，honk 解析器会自己处理。
+	if (/^fixed\(\d+\)$/.test(trimmed)) return trimmed;
+	if (isHonkPolicy(trimmed)) return trimmed;
+	return fallback;
 }
 
 /**
@@ -229,32 +229,29 @@ function readPolicy(raw: string | undefined, flags: FeatureFlags): string {
  * @param requestContext - SubStore 暴露的 `$options._req`；用于反推服务基础地址
  */
 export function buildHonkRuntimeOptions(
-    args: HonkScriptArgs,
-    flags: FeatureFlags,
-    fileContext: HonkFileContext | null = null,
-    requestContext: HonkRequestContext | null = null
+	args: HonkScriptArgs,
+	flags: FeatureFlags,
+	fileContext: HonkFileContext | null = null,
+	requestContext: HonkRequestContext | null = null
 ): HonkRuntimeOptions {
-    const checkUrlRaw = args["check-url"]?.trim();
-    return {
-        subscriptionUrl: resolveSubscriptionUrl(args, fileContext, requestContext),
-        subscriptionTag: readString(args.subtag, HONK_ARG_DEFAULTS.subscriptionTag),
-        subscriptionInterval: readString(
-            args["sub-interval"],
-            HONK_ARG_DEFAULTS.subscriptionInterval
-        ),
-        subscriptionRoute: readString(args["sub-route"], HONK_ARG_DEFAULTS.subscriptionRoute),
-        subscriptionCache: readBool(args["sub-cache"], HONK_ARG_DEFAULTS.subscriptionCache),
-        subscriptionUa: readString(args["sub-ua"], HONK_ARG_DEFAULTS.subscriptionUa),
+	const checkUrlRaw = args["check-url"]?.trim();
+	return {
+		subscriptionUrl: resolveSubscriptionUrl(args, fileContext, requestContext),
+		subscriptionTag: readString(args.subtag, HONK_ARG_DEFAULTS.subscriptionTag),
+		subscriptionInterval: readString(args["sub-interval"], HONK_ARG_DEFAULTS.subscriptionInterval),
+		subscriptionRoute: readString(args["sub-route"], HONK_ARG_DEFAULTS.subscriptionRoute),
+		subscriptionCache: readBool(args["sub-cache"], HONK_ARG_DEFAULTS.subscriptionCache),
+		subscriptionUa: readString(args["sub-ua"], HONK_ARG_DEFAULTS.subscriptionUa),
 
-        policy: readPolicy(args.policy, flags),
-        tolerance: readPositiveInt(args.tolerance),
-        idleTimeout: readPositiveInt(args["idle-timeout"]),
-        checkUrl: checkUrlRaw && checkUrlRaw.length > 0 ? checkUrlRaw : null,
-        interruptConnections: readBool(args.interrupt, HONK_ARG_DEFAULTS.interruptConnections),
+		policy: readPolicy(args.policy, flags),
+		tolerance: readPositiveInt(args.tolerance),
+		idleTimeout: readPositiveInt(args["idle-timeout"]),
+		checkUrl: checkUrlRaw && checkUrlRaw.length > 0 ? checkUrlRaw : null,
+		interruptConnections: readBool(args.interrupt, HONK_ARG_DEFAULTS.interruptConnections),
 
-        dnsDefaultUpstream: readString(args["dns-default"], HONK_ARG_DEFAULTS.dnsDefaultUpstream),
-        dnsRemoteUpstream: readString(args["dns-remote"], HONK_ARG_DEFAULTS.dnsRemoteUpstream),
-        dnsRemoteExit: readString(args["dns-remote-exit"], HONK_ARG_DEFAULTS.dnsRemoteExit),
-        dnsClientSubnet: readString(args["dns-client-subnet"], HONK_ARG_DEFAULTS.dnsClientSubnet),
-    };
+		dnsDefaultUpstream: readString(args["dns-default"], HONK_ARG_DEFAULTS.dnsDefaultUpstream),
+		dnsRemoteUpstream: readString(args["dns-remote"], HONK_ARG_DEFAULTS.dnsRemoteUpstream),
+		dnsRemoteExit: readString(args["dns-remote-exit"], HONK_ARG_DEFAULTS.dnsRemoteExit),
+		dnsClientSubnet: readString(args["dns-client-subnet"], HONK_ARG_DEFAULTS.dnsClientSubnet),
+	};
 }

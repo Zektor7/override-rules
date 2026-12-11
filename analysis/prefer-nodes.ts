@@ -18,34 +18,31 @@ import type { ProxyNode } from "../types/proxy";
  * @param patterns - 优先节点正则/名称列表；为 `null` 或空时返回空数组
  */
 export function collectPreferNodes(nodes: ProxyNode[], patterns: string[] | null): string[] {
-    if (!patterns || patterns.length === 0) return [];
+	if (!patterns || patterns.length === 0) return [];
 
-    let regexList: RegExp[];
-    try {
-        regexList = patterns.map((pattern) => new RegExp(pattern, "i"));
-    } catch (error) {
-        console.log(
-            "[powerfullz 的覆写脚本] 优先节点正则表达式解析失败，已忽略优先选择逻辑。",
-            error
-        );
-        return [];
-    }
+	let regexList: RegExp[];
+	try {
+		regexList = patterns.map((pattern) => new RegExp(pattern, "i"));
+	} catch (error) {
+		console.log("[powerfullz 的覆写脚本] 优先节点正则表达式解析失败，已忽略优先选择逻辑。", error);
+		return [];
+	}
 
-    const matchedNodes: string[] = [];
-    for (const node of nodes) {
-        const name = node.name;
-        if (!name) continue;
+	const matchedNodes: string[] = [];
+	for (const node of nodes) {
+		const name = node.name;
+		if (!name) continue;
 
-        const isMatch = regexList.some((regex) => {
-            try {
-                return regex.test(name);
-            } catch {
-                return false;
-            }
-        });
+		const isMatch = regexList.some((regex) => {
+			try {
+				return regex.test(name);
+			} catch {
+				return false;
+			}
+		});
 
-        if (isMatch) matchedNodes.push(name);
-    }
+		if (isMatch) matchedNodes.push(name);
+	}
 
-    return matchedNodes;
+	return matchedNodes;
 }
