@@ -20,6 +20,9 @@ export default [
 			"convert-honk.js",
 			"convert-honk.min.js",
 			"node_modules/**",
+			// server 原型已被上游移出 tsconfig（032b91f），eslint project service
+			// 无法解析，与 typecheck 一致地排除
+			"server/**",
 		],
 	},
 
