@@ -16,6 +16,8 @@ export const ARG_DEFAULTS = {
 	keepAliveEnabled: false,
 	// 使用 fake-ip 增强模式。
 	fakeIPEnabled: true,
+	// 由内核接管 DNS；关闭后交给系统本地 DNS 服务（如 OpenWrt 的 dnsmasq）。
+	dnsEnabled: true,
 	// 允许 QUIC（UDP 443）流量。
 	quicEnabled: false,
 	// 使用正则过滤模式。

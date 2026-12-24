@@ -1,25 +1,36 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { buildDns } from "../../builders/dns";
+import { buildDns, type BuildDnsInput } from "../../builders/dns";
 import { buildTunConfig } from "../../builders/tun";
+import type { DnsConfig } from "../../types/clash";
+
+/**
+ * 构建「接管 DNS」路径的配置：buildDns 的返回类型包含关闭分支，
+ * 收窄后便于旧断言直接访问列表字段。
+ */
+function buildEnabledDns(input: Omit<BuildDnsInput, "dnsEnabled">): DnsConfig {
+	const dns = buildDns({ ...input, dnsEnabled: true });
+	assert.ok("nameserver" in dns);
+	return dns;
+}
 
 describe("buildDns", () => {
 	it("fake-ip 模式包含 fake-ip-filter", () => {
-		const dns = buildDns({ fakeIPEnabled: true, ipv6Enabled: false });
+		const dns = buildEnabledDns({ fakeIPEnabled: true, ipv6Enabled: false });
 		assert.equal(dns["enhanced-mode"], "fake-ip");
 		assert.ok(Array.isArray(dns["fake-ip-filter"]));
 		assert.ok(dns["fake-ip-filter"]?.length);
 	});
 
 	it("redir-host 模式不含 fake-ip-filter", () => {
-		const dns = buildDns({ fakeIPEnabled: false, ipv6Enabled: false });
+		const dns = buildEnabledDns({ fakeIPEnabled: false, ipv6Enabled: false });
 		assert.equal(dns["enhanced-mode"], "redir-host");
 		assert.equal(dns["fake-ip-filter"], undefined);
 	});
 
 	it("继承上游 nameserver-policy 与 fake-ip-filter", () => {
-		const dns = buildDns({
+		const dns = buildEnabledDns({
 			fakeIPEnabled: true,
 			ipv6Enabled: false,
 			upstreamDns: {
@@ -38,7 +49,7 @@ describe("buildDns", () => {
 	});
 
 	it("继承上游 proxy-server-nameserver 并去重", () => {
-		const dns = buildDns({
+		const dns = buildEnabledDns({
 			fakeIPEnabled: false,
 			ipv6Enabled: false,
 			upstreamDns: {
@@ -59,7 +70,7 @@ describe("buildDns", () => {
 	});
 
 	it("继承上游 listen，保证本地 proxy-server-nameserver 可用", () => {
-		const dns = buildDns({
+		const dns = buildEnabledDns({
 			fakeIPEnabled: false,
 			ipv6Enabled: false,
 			upstreamDns: {
@@ -78,7 +89,7 @@ describe("buildDns", () => {
 	});
 
 	it("忽略格式错误或为空的上游 listen", () => {
-		const dns = buildDns({
+		const dns = buildEnabledDns({
 			fakeIPEnabled: false,
 			ipv6Enabled: false,
 			upstreamDns: {
@@ -95,8 +106,25 @@ describe("buildDns", () => {
 		assert.equal(dns.listen, undefined);
 	});
 
-	it("脚本控制字段优先级高于上游", () => {
+	it("dnsEnabled=false 时仅输出 enable:false，不继承上游字段", () => {
 		const dns = buildDns({
+			fakeIPEnabled: true,
+			ipv6Enabled: false,
+			dnsEnabled: false,
+			upstreamDns: {
+				enable: true,
+				ipv6: false,
+				"prefer-h3": true,
+				"enhanced-mode": "fake-ip",
+				nameserver: ["1.1.1.1"],
+				fallback: [],
+			},
+		});
+		assert.deepEqual(dns, { enable: false });
+	});
+
+	it("脚本控制字段优先级高于上游", () => {
+		const dns = buildEnabledDns({
 			fakeIPEnabled: false,
 			ipv6Enabled: true,
 			upstreamDns: {
@@ -115,7 +143,7 @@ describe("buildDns", () => {
 
 describe("buildTunConfig", () => {
 	it("无 Tailscale 时排除 Tailscale 地址段", () => {
-		const tun = buildTunConfig(true, false);
+		const tun = buildTunConfig(true, false, true);
 		assert.deepEqual(tun["route-exclude-address"], [
 			"100.64.0.0/10",
 			"fd7a:115c:a1e0::/48",
@@ -124,12 +152,18 @@ describe("buildTunConfig", () => {
 	});
 
 	it("有 Tailscale 时不排除 Tailscale 地址段", () => {
-		const tun = buildTunConfig(true, true);
+		const tun = buildTunConfig(true, true, true);
 		assert.deepEqual(tun["route-exclude-address"], ["192.168.0.0/16"]);
 	});
 
+	it("关闭 DNS 接管时不写 dns-hijack", () => {
+		const tun = buildTunConfig(true, false, false);
+		assert.equal(tun.enable, true);
+		assert.equal(tun["dns-hijack"], undefined);
+	});
+
 	it("保留设备名与 MTU", () => {
-		const tun = buildTunConfig(false, false);
+		const tun = buildTunConfig(false, false, true);
 		assert.equal(tun.device, "mihomo");
 		assert.equal(tun.mtu, 9000);
 		assert.equal(tun.enable, false);

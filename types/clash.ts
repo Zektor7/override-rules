@@ -25,8 +25,14 @@ export interface TunConfig {
 	stack: "mips" | "gvisor" | "system" | "mixed";
 	device: string;
 	"route-exclude-address": string[];
-	"dns-hijack": string[];
+	/** 关闭 DNS 接管时省略该字段，避免 TUN 继续劫持 53 端口。 */
+	"dns-hijack"?: string[];
 	mtu: number;
+}
+
+/** 关闭内核 DNS 接管时输出的 dns 段：解析全部交给系统本地 DNS 服务。 */
+export interface DisabledDnsConfig {
+	enable: false;
 }
 
 export interface DnsConfig {
@@ -89,7 +95,7 @@ export interface ClashConfig {
 	"proxy-groups"?: ProxyGroup[];
 	rules?: string[];
 	"rule-providers"?: Record<string, RuleProvider>;
-	dns?: DnsConfig;
+	dns?: DnsConfig | DisabledDnsConfig;
 	sniffer?: SnifferConfig;
 	tun?: TunConfig;
 	"geodata-mode"?: boolean;

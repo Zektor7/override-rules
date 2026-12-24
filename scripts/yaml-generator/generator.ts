@@ -29,7 +29,7 @@ const CONVERT_FILE = path.join(BASE_DIR, "convert.js");
 const FAKE_PROXIES_FILE = path.join(GENERATOR_DIR, "fake_proxies.json");
 const OUTPUT_DIR = path.join(BASE_DIR, "yamls");
 
-const FLAGS = ["ipv6", "full", "keepalive", "fakeip", "quic", "tun"] as const;
+const FLAGS = ["ipv6", "full", "keepalive", "fakeip", "quic", "tun", "dns"] as const;
 
 type FlagName = (typeof FLAGS)[number];
 type FlagArgs = Record<FlagName, boolean>;
@@ -100,6 +100,7 @@ function loadConvertContext(code: string): ConvertContext {
 			fakeip: false,
 			quic: false,
 			tun: false,
+			dns: false,
 			regex: true,
 			grouptype: "1",
 			adblock: "0",

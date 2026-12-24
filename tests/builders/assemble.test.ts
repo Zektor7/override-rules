@@ -70,6 +70,21 @@ describe("assembleConfig", () => {
 		assert.ok(!("hosts" in result));
 	});
 
+	it("dns=false 时仅输出 enable:false 且 TUN 不再劫持 53", () => {
+		const result = run({ dns: "false", tun: "true" }, CONFIG);
+
+		assert.deepEqual(result.dns, { enable: false });
+		assert.equal(result.tun?.["dns-hijack"], undefined);
+		assert.equal(result.tun?.enable, true);
+	});
+
+	it("dns 默认接管且 TUN 保留 dns-hijack", () => {
+		const result = run({ tun: "true" }, CONFIG);
+
+		assert.equal(result.dns?.enable, true);
+		assert.deepEqual(result.tun?.["dns-hijack"], ["any:53"]);
+	});
+
 	it("full=true 时追加完整内核参数", () => {
 		const result = run({ full: "true" }, CONFIG);
 		assert.equal(result["mixed-port"], 7890);
