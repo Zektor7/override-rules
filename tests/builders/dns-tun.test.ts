@@ -156,10 +156,15 @@ describe("buildTunConfig", () => {
 		assert.deepEqual(tun["route-exclude-address"], ["192.168.0.0/16"]);
 	});
 
-	it("关闭 DNS 接管时不写 dns-hijack", () => {
+	it("关闭 DNS 接管时 dns-hijack 显式置空", () => {
 		const tun = buildTunConfig(true, false, false);
 		assert.equal(tun.enable, true);
-		assert.equal(tun["dns-hijack"], undefined);
+		assert.deepEqual(tun["dns-hijack"], []);
+	});
+
+	it("开启 DNS 接管时 dns-hijack 劫持 53 端口", () => {
+		const tun = buildTunConfig(true, false, true);
+		assert.deepEqual(tun["dns-hijack"], ["any:53"]);
 	});
 
 	it("保留设备名与 MTU", () => {

@@ -11,7 +11,9 @@ import type { TunConfig } from "../types/clash";
  * 使用 mips 网络栈，并排除 Tailscale 与局域网地址段以避免路由冲突。
  * @param tunEnabled - 是否启用 TUN 模式
  * @param hasTailscale - 是否存在 Tailscale 节点
- * @param dnsEnabled - 是否由内核接管 DNS（关闭时不写 dns-hijack，DNS 交给系统本地服务）
+ * @param dnsEnabled - 是否由内核接管 DNS；关闭时 `dns-hijack` 必须显式置空，
+ *   因为 mihomo 的 DefaultRawConfig 会给省略的 `dns-hijack` 注入 `["0.0.0.0:53"]`
+ *   默认值（劫持全部 53 端口流量），省略该键无法关闭劫持。
  * @returns TUN 配置对象。`100.64.0.0/10` 与 `fd7a:115c:a1e0::/48` 为 Tailscale
  *   CGNAT/IPv6 地址段（仅在无 Tailscale 节点时排除），`192.168.0.0/16` 为局域网地址段。
  */
@@ -29,8 +31,8 @@ export function buildTunConfig(
 			!hasTailscale ? "fd7a:115c:a1e0::/48" : null,
 			"192.168.0.0/16",
 		].filter(isNotNull),
-		// 关闭 DNS 接管时不再劫持 53 端口，DNS 请求按普通流量参与分流。
-		...(dnsEnabled && { "dns-hijack": ["any:53"] }),
+		// 关闭 DNS 接管时显式置空 dns-hijack，53 端口流量按普通流量参与分流
+		"dns-hijack": dnsEnabled ? ["any:53"] : [],
 		mtu: 9000,
 	};
 }

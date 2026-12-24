@@ -70,11 +70,11 @@ describe("assembleConfig", () => {
 		assert.ok(!("hosts" in result));
 	});
 
-	it("dns=false 时仅输出 enable:false 且 TUN 不再劫持 53", () => {
+	it("dns=false 时仅输出 enable:false 且 TUN 显式清空 dns-hijack", () => {
 		const result = run({ dns: "false", tun: "true" }, CONFIG);
 
 		assert.deepEqual(result.dns, { enable: false });
-		assert.equal(result.tun?.["dns-hijack"], undefined);
+		assert.deepEqual(result.tun?.["dns-hijack"], []);
 		assert.equal(result.tun?.enable, true);
 	});
 

@@ -26,7 +26,7 @@ export interface TunConfig {
 	device: string;
 	"route-exclude-address": string[];
 	/** 关闭 DNS 接管时省略该字段，避免 TUN 继续劫持 53 端口。 */
-	"dns-hijack"?: string[];
+	"dns-hijack": string[];
 	mtu: number;
 }
 
