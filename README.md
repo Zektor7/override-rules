@@ -62,7 +62,7 @@
 *   `full`：生成完整配置（适合纯内核启动，默认 false）
 *   `keepalive`：启用 TCP Keep Alive（默认 false）[^fn2]
 *   `fakeip`：DNS 增强模式使用 `fake-ip` 而不是 `redir-host`（开启后可能有助于解决 TUN 模式无法上网的问题；未传参时默认 `true`，显式传 `false` 时使用 `redir-host`）
-*   `dns`：是否由内核接管 DNS（默认 true）。传 `false` 时关闭全部 DNS 接管：输出的 `dns` 段仅保留 `enable: false`，TUN 模式的 `dns-hijack` 显式置空（内核对省略的 `dns-hijack` 会注入 `0.0.0.0:53` 的默认劫持值，必须显式写空列表才能关闭劫持），解析完全交回系统本地的 DNS 服务（例如 OpenWrt 上监听 53 端口的 dnsmasq），`fakeip` 参数随之失效[^dns]
+*   `dns`：是否由内核接管 DNS（默认 true）。传 `false` 时关闭全部 DNS 接管：输出的 `dns` 段仅保留 `enable: false`，TUN 模式的 `dns-hijack` 显式置空并写入 `dns-mode: disabled`（内核对省略的 `dns-hijack` 会注入 `0.0.0.0:53` 的默认劫持值，sing-tun 还会把省略的 `dns-mode` 默认解析为 hijack 并改写系统级 DNS 配置，都必须显式写空/写 disabled 才能关闭），解析完全交回系统本地的 DNS 服务（例如 OpenWrt 上监听 53 端口的 dnsmasq），`fakeip` 参数随之失效[^dns]
 *   `quic`：允许 QUIC 流量（UDP 443，默认 false）[^quic]
 *   `regex`：各国家/地区代理组与分组模式下的「手动选择」组改用 `include-all` 模式，由 Mihomo 内核在运行时动态填充节点（地区组再附加正则 `filter`）；展平模式下的各服务组也直接使用同一套展平节点候选（`regex=true` 时为 `include-all`，并通过 `exclude-filter` 排除落地节点与 Tailscale 节点），而非在脚本执行时枚举节点名称（默认 false）[^regex]
 *   `tun`：启用 TUN 模式（gvisor 栈，自动配置路由排除地址与 DNS 劫持，默认 false）

@@ -187,7 +187,7 @@ PT 不作为独立的布尔开关，而是与 `EHentai`/`Weibo` 完全同构的�
 
 - `grouptype=1`（`url-test`）；若未指定 `grouptype`，仍兼容旧的 `loadbalance` 参数；
 - `fakeip=true`；
-- `dns=true`（内核接管 DNS；`dns=false` 时仅输出 `enable: false` 并将 TUN 的 `dns-hijack` 显式置空——内核默认值 `["0.0.0.0:53"]` 会劫持全部 53 端口流量，省略该键无法关闭——DNS 交给系统本地服务，流经内核的 53 端口流量按普通流量分流）；
+- `dns=true`（内核接管 DNS；`dns=false` 时仅输出 `enable: false` 并将 TUN 的 `dns-hijack` 显式置空、`dns-mode` 写 `disabled`——内核默认值 `["0.0.0.0:53"]` 会劫持全部 53 端口流量，sing-tun 还会把省略的 `dns-mode` 默认解析为 hijack 并接管系统级 DNS（systemd-resolved / Windows NRPT 等），省略这两键均无法关闭——DNS 交给系统本地服务，流经内核的 53 端口流量按普通流量分流）；
 - `threshold=2`，少于两个节点的地区不会生成地区组；过滤后不足 2 个地区时整体展平；
 - `adblock=3`（AWAvenue 去广告规则）；
 - `udp=1`（保持节点 `udp` 字段原样，不注入也不改写）；
@@ -205,7 +205,7 @@ PT 不作为独立的布尔开关，而是与 `EHentai`/`Weibo` 完全同构的�
 - 在生成 DNS 配置后，合并上游的 `nameserver-policy`、`proxy-server-nameserver-policy`、`proxy-server-nameserver` 和 `fake-ip-filter`（列表字段会去重）；
 - 脚本生成的 DNS 核心设置（如增强模式、IPv6 开关和默认 DNS 列表）保持优先级。
 
-当 `dns=false` 关闭内核 DNS 接管时，上述 DNS 生成与继承整体跳过，`dns` 段只输出 `enable: false`（解析交给系统本地 DNS 服务），TUN 侧的 `dns-hijack` 显式置空为 `[]`——mihomo 的 `DefaultRawConfig()` 为省略的 `dns-hijack` 预置了 `["0.0.0.0:53"]`（劫持全部 53 端口流量），只有显式空列表才能关闭劫持。
+当 `dns=false` 关闭内核 DNS 接管时，上述 DNS 生成与继承整体跳过，`dns` 段只输出 `enable: false`（解析交给系统本地 DNS 服务），TUN 侧的 `dns-hijack` 显式置空为 `[]`、`dns-mode` 写 `disabled`——mihomo 的 `DefaultRawConfig()` 为省略的 `dns-hijack` 预置了 `["0.0.0.0:53"]`（劫持全部 53 端口流量），sing-tun 的 `DNSModeOrDefault()` 会把省略的 `dns-mode` 默认解析为 hijack（`AutoRoute` 且非 darwin），只有显式写空/写 disabled 才能关闭这两层接管。
 
 这样既能维持脚本的统一 DNS 行为，也能保留订阅提供方针对特定域名的策略。
 
