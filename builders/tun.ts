@@ -31,8 +31,11 @@ export function buildTunConfig(
 			!hasTailscale ? "fd7a:115c:a1e0::/48" : null,
 			"192.168.0.0/16",
 		].filter(isNotNull),
-		// 关闭 DNS 接管时显式置空 dns-hijack，53 端口流量按普通流量参与分流
+		// 关闭 DNS 接管时显式置空 dns-hijack，53 端口流量按普通流量参与分流；
+		// dns-mode 同理必须写 disabled：sing-tun 会把省略的 dns-mode 默认解析为
+		// hijack（AutoRoute 且非 darwin），进而改写 systemd-resolved/系统 DNS 注册。
 		"dns-hijack": dnsEnabled ? ["any:53"] : [],
+		...(!dnsEnabled && { "dns-mode": "disabled" as const }),
 		mtu: 9000,
 	};
 }

@@ -75,6 +75,7 @@ describe("assembleConfig", () => {
 
 		assert.deepEqual(result.dns, { enable: false });
 		assert.deepEqual(result.tun?.["dns-hijack"], []);
+		assert.equal(result.tun?.["dns-mode"], "disabled");
 		assert.equal(result.tun?.enable, true);
 	});
 
