@@ -83,7 +83,9 @@
 
 **社交媒体：** `telegram`、`twitter`、`Weibo`、`truthsocial.com`
 
-**通用服务：** `google`、`microsoft`、`apple`、`github`、`xbox`、`category-ai-!cn`、`category-cryptocurrency`、`category-finance`、`google-play@cn`、`microsoft@cn`
+**通用服务：** `google`、`microsoft`、`apple`、`github`、`AdditionalGitHub`（补充 `k8s.io`、`pkg.dev`）、`xbox`、`category-ai-!cn`、`AIServices`、`AdditionalAIServices`（补充 `capy.ai`）、`category-cryptocurrency`、`category-finance`、`google-play@cn`、`microsoft@cn`
+
+> 注意：`AdditionalGitHub` / `AdditionalAIServices` 是独立于 `github` / `category-ai-!cn` 的标识——`include=github` 不会带上补充域名，`exclude=github` 也不会关掉它们；需要一起控制时请同时指定。
 
 **其他：** `EHentai`、`TikTok`、`SteamFix`、`GFWList`
 
