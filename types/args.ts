@@ -10,6 +10,7 @@ export interface ScriptArgs {
 	full?: string;
 	keepalive?: string;
 	fakeip?: string;
+	dns?: string;
 	quic?: string;
 	regex?: string;
 	threshold?: string;
@@ -36,6 +37,8 @@ export interface FeatureFlags {
 	fullConfig: boolean;
 	keepAliveEnabled: boolean;
 	fakeIPEnabled: boolean;
+	/** 是否由内核接管 DNS；关闭后交给系统本地 DNS 服务（如 OpenWrt 的 dnsmasq）。 */
+	dnsEnabled: boolean;
 	quicEnabled: boolean;
 	regexFilter: boolean;
 	countryThreshold: number;

@@ -187,6 +187,7 @@ PT 不作为独立的布尔开关，而是与 `EHentai`/`Weibo` 完全同构的�
 
 - `grouptype=1`（`url-test`）；若未指定 `grouptype`，仍兼容旧的 `loadbalance` 参数；
 - `fakeip=true`；
+- `dns=true`（内核接管 DNS；`dns=false` 时仅输出 `enable: false` 并将 TUN 的 `dns-hijack` 显式置空、`dns-mode` 写 `disabled`——内核默认值 `["0.0.0.0:53"]` 会劫持全部 53 端口流量，sing-tun 还会把省略的 `dns-mode` 默认解析为 hijack 并接管系统级 DNS（systemd-resolved / Windows NRPT 等），省略这两键均无法关闭——DNS 交给系统本地服务，流经内核的 53 端口流量按普通流量分流）；
 - `threshold=2`，少于两个节点的地区不会生成地区组；过滤后不足 2 个地区时整体展平；
 - `adblock=3`（AWAvenue 去广告规则）；
 - `udp=1`（保持节点 `udp` 字段原样，不注入也不改写）；
@@ -204,6 +205,8 @@ PT 不作为独立的布尔开关，而是与 `EHentai`/`Weibo` 完全同构的�
 - 在生成 DNS 配置后，合并上游的 `nameserver-policy`、`proxy-server-nameserver-policy`、`proxy-server-nameserver` 和 `fake-ip-filter`（列表字段会去重）；
 - 脚本生成的 DNS 核心设置（如增强模式、IPv6 开关和默认 DNS 列表）保持优先级。
 
+当 `dns=false` 关闭内核 DNS 接管时，上述 DNS 生成与继承整体跳过，`dns` 段只输出 `enable: false`（解析交给系统本地 DNS 服务），TUN 侧的 `dns-hijack` 显式置空为 `[]`、`dns-mode` 写 `disabled`——mihomo 的 `DefaultRawConfig()` 为省略的 `dns-hijack` 预置了 `["0.0.0.0:53"]`（劫持全部 53 端口流量），sing-tun 的 `DNSModeOrDefault()` 会把省略的 `dns-mode` 默认解析为 hijack（`AutoRoute` 且非 darwin），只有显式写空/写 disabled 才能关闭这两层接管。
+
 这样既能维持脚本的统一 DNS 行为，也能保留订阅提供方针对特定域名的策略。
 
 ### YAML Generator 的参数
@@ -218,10 +221,13 @@ PT 不作为独立的布尔开关，而是与 `EHentai`/`Weibo` 完全同构的�
 | `fakeip` | true / false | 2 |
 | `quic` | true / false | 2 |
 | `tun` | true / false | 2 |
+| `dns` | true / false | 2 |
 | `grouptype` | select / url-test / load-balance | 3 |
 | `adblock` | 0 / 1 / 2 / 3 | 4 |
 
-共计 2⁶ × 3 × 4 = 768 个 YAML 文件。`landing` 不在 FLAGS 中——YAML 生成器使用 `fake_proxies.json` 中的模拟节点数据自动判定。生成时固定启用 `regex: true`，因为静态配置无法预知实际订阅的节点名称。模拟数据覆盖多个地区，因此静态 YAML 产物仍走分组模式；展平分支由单元测试覆盖。
+共计 2⁷ × 3 × 4 = 1536 个 YAML 文件。`landing` 不在 FLAGS 中——YAML 生成器使用 `fake_proxies.json` 中的模拟节点数据自动判定。生成时固定启用 `regex: true`，因为静态配置无法预知实际订阅的节点名称。模拟数据覆盖多个地区，因此静态 YAML 产物仍走分组模式；展平分支由单元测试覆盖。
+
+`dns` 不进基础文件名：`dns=true` 的组合沿用不带 dns 段的历史文件名（历史发布过的 URL 永久有效），仅 `dns=false` 的组合追加 `_dns-0` 后缀区分。
 
 `udp` 刻意不纳入参数组合：生成器在写出前会删除 `proxies`，节点级 UDP 改写对静态产物完全不可见，纳入组合只会使文件数乘以 3 而内容不变。该参数仅作用于 JS 动态覆写。
 

@@ -25,8 +25,16 @@ export interface TunConfig {
 	stack: "mips" | "gvisor" | "system" | "mixed";
 	device: string;
 	"route-exclude-address": string[];
+	/** 关闭 DNS 接管时显式置空：内核对省略的 dns-hijack 有 ["0.0.0.0:53"] 默认劫持。 */
 	"dns-hijack": string[];
+	/** 仅在关闭 DNS 接管时写入 disabled：sing-tun 把省略的 dns-mode 默认解析为 hijack 并接管系统 DNS。 */
+	"dns-mode"?: "disabled";
 	mtu: number;
+}
+
+/** 关闭内核 DNS 接管时输出的 dns 段：解析全部交给系统本地 DNS 服务。 */
+export interface DisabledDnsConfig {
+	enable: false;
 }
 
 export interface DnsConfig {
@@ -89,7 +97,7 @@ export interface ClashConfig {
 	"proxy-groups"?: ProxyGroup[];
 	rules?: string[];
 	"rule-providers"?: Record<string, RuleProvider>;
-	dns?: DnsConfig;
+	dns?: DnsConfig | DisabledDnsConfig;
 	sniffer?: SnifferConfig;
 	tun?: TunConfig;
 	"geodata-mode"?: boolean;

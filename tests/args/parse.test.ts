@@ -13,6 +13,7 @@ describe("buildFeatureFlags", () => {
 		assert.equal(flags.fullConfig, ARG_DEFAULTS.fullConfig);
 		assert.equal(flags.keepAliveEnabled, ARG_DEFAULTS.keepAliveEnabled);
 		assert.equal(flags.fakeIPEnabled, ARG_DEFAULTS.fakeIPEnabled);
+		assert.equal(flags.dnsEnabled, ARG_DEFAULTS.dnsEnabled);
 		assert.equal(flags.quicEnabled, ARG_DEFAULTS.quicEnabled);
 		assert.equal(flags.regexFilter, ARG_DEFAULTS.regexFilter);
 		assert.equal(flags.tunEnabled, ARG_DEFAULTS.tunEnabled);
@@ -41,6 +42,13 @@ describe("buildFeatureFlags", () => {
 
 	it("fakeip 显式传 false 时关闭", () => {
 		assert.equal(buildFeatureFlags({ fakeip: "false" }).fakeIPEnabled, false);
+	});
+
+	it("dns 显式传 false 时关闭内核 DNS 接管", () => {
+		assert.equal(buildFeatureFlags({ dns: "false" }).dnsEnabled, false);
+		assert.equal(buildFeatureFlags({ dns: "0" }).dnsEnabled, false);
+		assert.equal(buildFeatureFlags({ dns: "true" }).dnsEnabled, true);
+		assert.equal(buildFeatureFlags({}).dnsEnabled, true);
 	});
 
 	it("解析 adblock 的合法取值", () => {

@@ -11,6 +11,7 @@ https://github.com/powerfullz/override-rules
 - full: 输出完整配置（适合纯内核启动，默认 false）
 - keepalive: 启用 tcp-keep-alive（默认 false）
 - fakeip: DNS 使用 FakeIP 模式（默认 true；传 false 时为 RedirHost）
+- dns: 是否由内核接管 DNS（默认 true；传 false 时输出 dns.enable=false 并取消 TUN 的 dns-hijack，DNS 交给系统本地服务如 OpenWrt 的 dnsmasq，流经内核的 53 端口流量按分流规则匹配）
 - quic: 允许 QUIC 流量（UDP 443，默认 false）
 - threshold: 地区节点数量小于该值时不显示分组（默认 2；不足 2 个地区时自动展平）
 - regex: 使用正则过滤模式（include-all + filter）写入各地区代理组，而非直接枚举节点名称（默认 false）

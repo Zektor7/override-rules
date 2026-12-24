@@ -106,6 +106,7 @@ export function buildFeatureFlags(args: ScriptArgs): FeatureFlags {
 		fullConfig: parseBool(args.full, ARG_DEFAULTS.fullConfig),
 		keepAliveEnabled: parseBool(args.keepalive, ARG_DEFAULTS.keepAliveEnabled),
 		fakeIPEnabled: parseBool(args.fakeip, ARG_DEFAULTS.fakeIPEnabled),
+		dnsEnabled: parseBool(args.dns, ARG_DEFAULTS.dnsEnabled),
 		quicEnabled: parseBool(args.quic, ARG_DEFAULTS.quicEnabled),
 		regexFilter: parseBool(args.regex, ARG_DEFAULTS.regexFilter),
 		tunEnabled: parseBool(args.tun, ARG_DEFAULTS.tunEnabled),

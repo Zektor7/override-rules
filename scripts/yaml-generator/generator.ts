@@ -4,6 +4,8 @@
  * 组合不同参数调用其 main(config) 生成 Clash/Stash 配置，并输出为 YAML 文件。
  *
  * 支持的布尔参数在下面的 FLAGS 数组中定义，与 convert.js 内保持一致。
+ * 注意文件命名兼容性：dns=true 的组合沿用不带 dns 段的历史文件名，
+ * 仅 dns=false 的组合追加 `_dns-0` 后缀（fileNameFromArgs 中实现）。
  * grouptype 参数（0=select, 1=url-test, 2=load-balance）控制代理组类型。
  * adblock 参数（0=关闭, 1=adrules.top, 2=217heidai, 3=AWAvenue）控制去广告规则。
  * 生成所有可能的参数组合（布尔标志 × grouptype × adblock），文件名基于参数动态生成。
@@ -29,7 +31,7 @@ const CONVERT_FILE = path.join(BASE_DIR, "convert.js");
 const FAKE_PROXIES_FILE = path.join(GENERATOR_DIR, "fake_proxies.json");
 const OUTPUT_DIR = path.join(BASE_DIR, "yamls");
 
-const FLAGS = ["ipv6", "full", "keepalive", "fakeip", "quic", "tun"] as const;
+const FLAGS = ["ipv6", "full", "keepalive", "fakeip", "quic", "tun", "dns"] as const;
 
 type FlagName = (typeof FLAGS)[number];
 type FlagArgs = Record<FlagName, boolean>;
@@ -100,6 +102,7 @@ function loadConvertContext(code: string): ConvertContext {
 			fakeip: false,
 			quic: false,
 			tun: false,
+			dns: false,
 			regex: true,
 			grouptype: "1",
 			adblock: "0",
@@ -131,13 +134,20 @@ function runConvert(ctx: ConvertContext, baseConfig: ClashConfig, args: ComboArg
 }
 
 function fileNameFromArgs(args: ComboArgs): string {
-	const flagParts = FLAGS.map((flag) => `${flag}-${Number(args.flags[flag])}`);
-	return `config_gt-${args.grouptype}_adblock-${args.adblock}_${flagParts.join("_")}.yaml`;
+	// dns=true 的组合沿用不带 dns 段的历史文件名，保证已发布 URL 不失效；
+	// 仅 dns=false 的新变体追加 _dns-0 后缀（见 README 文件命名规则）。
+	const legacyFlags = FLAGS.filter((flag) => flag !== "dns");
+	const flagParts = legacyFlags.map((flag) => `${flag}-${Number(args.flags[flag])}`);
+	const dnsSuffix = args.flags.dns ? "" : "_dns-0";
+	return `config_gt-${args.grouptype}_adblock-${args.adblock}_${flagParts.join("_")}${dnsSuffix}.yaml`;
 }
 
 async function cleanupLegacyYamlFiles(): Promise<void> {
-	const flagPatterns = FLAGS.map((flag) => `${flag}-\\d`);
-	const currentPattern = new RegExp(`^config_gt-\\d_adblock-\\d_${flagPatterns.join("_")}\\.yaml$`);
+	const legacyFlags = FLAGS.filter((flag) => flag !== "dns");
+	const flagPatterns = legacyFlags.map((flag) => `${flag}-\\d`);
+	const currentPattern = new RegExp(
+		`^config_gt-\\d_adblock-\\d_${flagPatterns.join("_")}(_dns-0)?\\.yaml$`
+	);
 
 	for (const fileName of await readdir(OUTPUT_DIR)) {
 		if (!/^config_.*\.yaml$/.test(fileName)) {

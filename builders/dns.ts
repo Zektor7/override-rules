@@ -3,7 +3,7 @@
  */
 
 import { DEFAULT_NAMESERVERS, FAKE_IP_FILTER } from "../data/dns";
-import type { DnsConfig, DnsPolicyValue } from "../types/clash";
+import type { DisabledDnsConfig, DnsConfig, DnsPolicyValue } from "../types/clash";
 
 /** 可继承的上游 DNS Policy 字段。 */
 const POLICY_FIELDS = ["nameserver-policy", "proxy-server-nameserver-policy"] as const;
@@ -138,15 +138,25 @@ function createBaseDnsConfig(mode: DnsConfig["enhanced-mode"], ipv6Enabled: bool
 export interface BuildDnsInput {
 	fakeIPEnabled: boolean;
 	ipv6Enabled: boolean;
+	/** 是否由内核接管 DNS；关闭时仅输出 `enable: false`，不继承上游字段。 */
+	dnsEnabled: boolean;
 	/** 上游订阅提供的 DNS 配置，将按字段规则继承或融合。 */
 	upstreamDns?: Partial<DnsConfig>;
 }
 
 /**
- * 根据 fakeIP 与 IPv6 开关生成最终 DNS 配置，并合并上游允许继承的字段。
+ * 根据 fakeIP 与 IPv6 开关生成最终 DNS 配置，并合并上游允许继承的字段；
+ * 关闭 DNS 接管时仅输出 `enable: false`，把 DNS 交给系统本地服务。
  * @param input - 详见 `BuildDnsInput`
  */
-export function buildDns({ fakeIPEnabled, ipv6Enabled, upstreamDns }: BuildDnsInput): DnsConfig {
+export function buildDns({
+	fakeIPEnabled,
+	ipv6Enabled,
+	dnsEnabled,
+	upstreamDns,
+}: BuildDnsInput): DnsConfig | DisabledDnsConfig {
+	if (!dnsEnabled) return { enable: false };
+
 	const generated = createBaseDnsConfig(fakeIPEnabled ? "fake-ip" : "redir-host", ipv6Enabled);
 
 	return inheritDnsFields(generated, upstreamDns);

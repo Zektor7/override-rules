@@ -99,9 +99,10 @@ export function assembleConfig(
 		dns: buildDns({
 			fakeIPEnabled: flags.fakeIPEnabled,
 			ipv6Enabled: flags.ipv6Enabled,
+			dnsEnabled: flags.dnsEnabled,
 			upstreamDns: config.dns,
 		}),
-		tun: buildTunConfig(flags.tunEnabled, nodes.hasTailscale),
+		tun: buildTunConfig(flags.tunEnabled, nodes.hasTailscale, flags.dnsEnabled),
 		"geodata-mode": true,
 		"geox-url": geoxUrl,
 	};
