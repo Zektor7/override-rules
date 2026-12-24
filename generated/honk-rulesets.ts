@@ -220,5 +220,16 @@ export const INLINED_HONK_RULESETS: InlineRuleSetMap = {
         "DOMAIN-REGEX,^downloads\\d+\\.broadcom\\.com$",
         "DOMAIN-REGEX,^cdn\\d{2}\\.foxitsoftware\\.com$",
         ""
+    ],
+    "AdditionalGitHub": [
+        "# 补充分类规则：k8s.io 与 pkg.dev 归入 Github 分组",
+        "DOMAIN-SUFFIX,k8s.io",
+        "DOMAIN-SUFFIX,pkg.dev",
+        ""
+    ],
+    "AdditionalAIServices": [
+        "# 补充分类规则：capy.ai 归入 AI服务 分组",
+        "DOMAIN-SUFFIX,capy.ai",
+        ""
     ]
 };

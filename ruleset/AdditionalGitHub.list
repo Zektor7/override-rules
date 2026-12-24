@@ -1,0 +1,3 @@
+# 补充分类规则：k8s.io 与 pkg.dev 归入 Github 分组
+DOMAIN-SUFFIX,k8s.io
+DOMAIN-SUFFIX,pkg.dev

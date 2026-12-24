@@ -366,7 +366,7 @@ URLTest/Score 的调优字段也全部参数化：`#tolerance=<ms>` / `#idle-tim
 
 #### 自维护 ruleset 的内联链
 
-honk 没有 `rule-provider`，项目自带的 `ruleset/*.list`（`PT` / `TikTok` / `EHentai` / `Weibo` / `SteamFix` / `AdditionalFilter` / `AdditionalCDNResources`）必须在**编译期**烘到 JS bundle 里，才能让运行时产物包含完整域名列表：
+honk 没有 `rule-provider`，项目自带的 `ruleset/*.list`（`PT` / `TikTok` / `EHentai` / `Weibo` / `SteamFix` / `AdditionalFilter` / `AdditionalCDNResources` / `AdditionalGitHub` / `AdditionalAIServices`）必须在**编译期**烘到 JS bundle 里，才能让运行时产物包含完整域名列表：
 
 ```
 ruleset/PT.list
