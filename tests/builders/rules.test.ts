@@ -52,4 +52,21 @@ describe("buildRules", () => {
 			assert.ok(rules.includes("RULE-SET,AdditionalFilter,广告拦截"));
 		}
 	});
+
+	it("Github 分组补充 k8s.io 与 pkg.dev", () => {
+		const rules = buildRules({ quicEnabled: true, hasTailscale: false, adblockSource: 0 });
+		assert.ok(rules.includes("RULE-SET,AdditionalGitHub,Github"));
+		assert.ok(
+			rules.indexOf("RULE-SET,AdditionalGitHub,Github") < rules.indexOf("GEOSITE,github,Github")
+		);
+	});
+
+	it("AI服务 分组补充 capy.ai", () => {
+		const rules = buildRules({ quicEnabled: true, hasTailscale: false, adblockSource: 0 });
+		assert.ok(rules.includes("RULE-SET,AdditionalAIServices,AI服务"));
+		assert.ok(
+			rules.indexOf("RULE-SET,AdditionalAIServices,AI服务") <
+				rules.indexOf("GEOSITE,category-ai-!cn,AI服务")
+		);
+	});
 });

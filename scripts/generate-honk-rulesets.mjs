@@ -30,6 +30,8 @@ const OWNED_RULESETS = [
 	"SteamFix",
 	"AdditionalFilter",
 	"AdditionalCDNResources",
+	"AdditionalGitHub",
+	"AdditionalAIServices",
 ];
 
 function main() {
