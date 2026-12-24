@@ -62,6 +62,7 @@
 *   `full`：生成完整配置（适合纯内核启动，默认 false）
 *   `keepalive`：启用 TCP Keep Alive（默认 false）[^fn2]
 *   `fakeip`：DNS 增强模式使用 `fake-ip` 而不是 `redir-host`（开启后可能有助于解决 TUN 模式无法上网的问题；未传参时默认 `true`，显式传 `false` 时使用 `redir-host`）
+*   `dns`：是否由内核接管 DNS（默认 true）。传 `false` 时关闭全部 DNS 接管：输出的 `dns` 段仅保留 `enable: false`，TUN 模式也不再写入 `dns-hijack`，解析完全交回系统本地的 DNS 服务（例如 OpenWrt 上监听 53 端口的 dnsmasq），`fakeip` 参数随之失效[^dns]
 *   `quic`：允许 QUIC 流量（UDP 443，默认 false）[^quic]
 *   `regex`：各国家/地区代理组与分组模式下的「手动选择」组改用 `include-all` 模式，由 Mihomo 内核在运行时动态填充节点（地区组再附加正则 `filter`）；展平模式下的各服务组也直接使用同一套展平节点候选（`regex=true` 时为 `include-all`，并通过 `exclude-filter` 排除落地节点与 Tailscale 节点），而非在脚本执行时枚举节点名称（默认 false）[^regex]
 *   `tun`：启用 TUN 模式（gvisor 栈，自动配置路由排除地址与 DNS 劫持，默认 false）
@@ -103,6 +104,8 @@
 说明：布尔参数支持字符串 true/false 或 1/0；`grouptype`、`adblock`、`udp` 为多态数字参数，只接受各自说明中的取值。注：预生成的 YAML 格式覆写（`yamls/` 目录）固定使用正则模式，不受 `regex` 参数影响。
 
 [^fn2]: 无特殊需求不要启用，否则会造成[移动设备异常耗电问题](https://github.com/vernesong/OpenClash/issues/2614)。
+
+[^dns]: 关闭接管后，流经内核的 53 端口 DNS 请求不再被劫持，而是作为普通流量参与分流：国内公共 DNS（如 223.5.5.5）命中 `GEOIP,cn` 直连，国外 DNS（如 8.8.8.8）落入 `MATCH` 兜底组，由你在面板上决定走代理还是直连。注意该参数只约束 Mihomo 内核：路由器本机 DNS 服务向上游发起的查询是否经过内核，取决于防火墙转发链是否把这部分流量交给内核（如 OpenClash 的对应劫持设置）；Clash Party 等客户端自带的「控制 DNS 设置」仍会覆盖脚本输出。
 
 #### JS 覆写使用示例
 
@@ -220,7 +223,7 @@ proxies:
 文件命名规则依据支持的开关参数穷举，格式如下：
 
 ```text
-config_gt-{0|1|2}_adblock-{0|1|2|3}_ipv6-{0|1}_full-{0|1}_keepalive-{0|1}_fakeip-{0|1}_quic-{0|1}_tun-{0|1}.yaml
+config_gt-{0|1|2}_adblock-{0|1|2|3}_ipv6-{0|1}_full-{0|1}_keepalive-{0|1}_fakeip-{0|1}_quic-{0|1}_tun-{0|1}_dns-{0|1}.yaml
 ```
 
 **获取示例（开启 full，其余关闭）：**
