@@ -236,6 +236,35 @@ describe("assembleConfig", () => {
 		]);
 	});
 
+	it("有美国地区时 AI 服务组把美国组排在候选首位", () => {
+		const result = run({}, CONFIG);
+
+		assert.deepEqual(group(result, PROXY_GROUPS.AI_SERVICE)?.proxies, [
+			"美国节点",
+			"选择代理",
+			"香港节点",
+			"手动选择",
+			"DIRECT",
+		]);
+	});
+
+	it("没有美国地区时 AI 服务组候选保持通用顺序", () => {
+		const result = run(
+			{},
+			{
+				proxies: [{ name: "香港01" }, { name: "香港02" }, { name: "日本01" }, { name: "日本02" }],
+			}
+		);
+
+		assert.deepEqual(group(result, PROXY_GROUPS.AI_SERVICE)?.proxies, [
+			"选择代理",
+			"香港节点",
+			"日本节点",
+			"手动选择",
+			"DIRECT",
+		]);
+	});
+
 	it("regex=true 时手动选择组使用 include-all，不枚举节点名称", () => {
 		const result = run({ regex: "true" }, CONFIG);
 		const manual = (result["proxy-groups"] ?? []).find(

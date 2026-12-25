@@ -139,7 +139,8 @@ export function assertHonkCountryMappings(): void {
  * mihomo 侧服务组的候选是「其它代理组」（选择代理 / 地区组 / 低倍率 / 手动选择 /
  * 直连），honk 没有候选列表概念，只能用 `filter: group('tag', …)` 表达嵌套引用、
  * 用 `filter: name(direct)` 把直连收进候选。少数服务有特殊偏好（哔哩哔哩偏台港、
- * 巴哈姆特偏台湾、TruthSocial 偏美国），这里按 mihomo 侧的候选语义翻译。
+ * 巴哈姆特偏台湾、TruthSocial 偏美国、AI 服务美国优先但保留其余候选），这里按
+ * mihomo 侧的候选语义翻译。
  */
 export interface HonkServiceCandidates {
 	/** 嵌套组 tag 列表；书写顺序即 honk 侧的成员顺序。 */
@@ -191,6 +192,17 @@ export function honkServiceCandidates(
 				? {
 						tags: unique([unitedStates, selectTag, manualTag]),
 						includeDirect: false,
+						defaultTag: unitedStates,
+					}
+				: { tags: unique(baseTags), includeDirect: true, defaultTag: selectTag };
+		}
+		case PROXY_GROUPS.AI_SERVICE: {
+			// 与 mihomo 侧一致：美国地区组排候选首位，其余候选（含直连）保持原有顺序。
+			const unitedStates = tagOf(COUNTRY_KEYS.unitedStates);
+			return unitedStates
+				? {
+						tags: unique([unitedStates, ...baseTags]),
+						includeDirect: true,
 						defaultTag: unitedStates,
 					}
 				: { tags: unique(baseTags), includeDirect: true, defaultTag: selectTag };

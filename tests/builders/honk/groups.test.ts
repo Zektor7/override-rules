@@ -274,18 +274,18 @@ describe("buildHonkGroupSpecs 选择代理与兜底组", () => {
 });
 
 describe("服务组的 honk 嵌套组语义", () => {
-	it("服务组候选 = 选择代理/地区/手动选择，并把直连收进候选", () => {
+	it("服务组候选 = 选择代理/地区/手动选择，并把直连收进候选；AI 组美国优先", () => {
 		const specs = buildHonkGroupSpecs(build());
 		const ai = specs.find((s) => s.name === "AI");
 		assert.deepEqual(allFilters(ai), [
-			"group('Select', 'HK', 'TW', 'JP', 'US', 'Manual')",
+			"group('US', 'Select', 'HK', 'TW', 'JP', 'Manual')",
 			"name(direct)",
 		]);
 		assert.equal(ai?.policy, "select");
-		assert.equal(ai?.defaultValue, "Select");
+		assert.equal(ai?.defaultValue, "US");
 	});
 
-	it("服务组之间候选不同：哔哩哔哩偏台港、巴哈姆特偏台湾、TruthSocial 偏美国", () => {
+	it("服务组之间候选不同：哔哩哔哩偏台港、巴哈姆特偏台湾、TruthSocial 偏美国、AI 美国优先", () => {
 		const specs = buildHonkGroupSpecs(build());
 		assert.equal(firstFilter(specs.find((s) => s.name === "Bilibili")), "group('TW', 'HK')");
 		assert.equal(specs.find((s) => s.name === "Bilibili")?.defaultValue, "direct");
@@ -314,7 +314,7 @@ describe("服务组的 honk 嵌套组语义", () => {
 		for (const name of ["Finance", "Microsoft", "Weibo", "PT"]) {
 			assert.equal(specs.find((s) => s.name === name)?.defaultValue, "direct", name);
 		}
-		assert.equal(specs.find((s) => s.name === "AI")?.defaultValue, "Select");
+		assert.equal(specs.find((s) => s.name === "AI")?.defaultValue, "US");
 	});
 
 	it("include/exclude 裁掉规则后，不再被引用的服务组不生成", () => {
