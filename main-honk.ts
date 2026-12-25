@@ -27,6 +27,8 @@ Sub-Store 在「Clash Config」类型下会执行 `YAML.safeDump(await main(conf
 - Manual 手动选择：唯一持有全部节点的组；
 - Select 选择代理：优先选择 / 自动选择 / 地区 / 未分类 / 手动选择；
 - AI / Netflix / Youtube … 服务组：选择代理 / 地区 / 未分类 / 手动选择 / 直连；
+  其中 AI 组默认美国优先——有美国地区组时默认成员为 US 且排在候选首位，
+  无美国节点时回落选择代理；
 - Final 兜底：选择代理 / 地区 / 未分类 / 手动选择 / 直连，默认停在选择代理；
 - honk 侧不生成「故障转移」「低倍率节点」组；include / exclude 裁掉规则后不再被引用的
   服务组不生成。
