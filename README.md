@@ -168,6 +168,8 @@ https://raw.githubusercontent.com/powerfullz/override-rules/refs/heads/preview/c
 
 [^fn1]: 来源：[我有特别的 Surge 配置和使用技巧](https://blog.skk.moe/post/i-have-my-unique-surge-setup/)
 
+**AI 服务**：默认美国优先。检测到「美国节点」地区组时，本组会自动将其置于候选首位，其余候选保持正常顺序——主流 AI 服务（OpenAI、Claude、Gemini 等）对非美国出口的风控最严格，美国节点的可用性最好。订阅中没有美国节点（或处于展平模式、不生成地区组）时，保持通用候选不变。
+
 **搜狗输入**：默认放行，作用是避免搜狗输入法将你输入的每一个字符自动收集并通过`get.sogou.com/q`等域名回传。隐私担忧者可以将其设置为`REJECT`，开启后会影响搜狗输入法账号同步、词库更新、问题反馈，但语音输入等其他功能可以正常使用。
 
 ~~**Play 商店修复**：~~ 修复国行设备因使用`services.googleapis.cn`域名导致的 Google Play 下载应用时的「等待中…」问题。详见：[「Google Play 商店的国内 CDN：从密码学入门到分流策略优化」](https://blog.l3zc.com/2025/03/chinese-cdn-used-by-playstore/)，已经是默认行为。
@@ -269,7 +271,8 @@ honk 的组没有「候选列表」，成员只能靠 `filter` 命中。产物�
 | `Auto`（自动选择） | `group('HK', 'TW', …, 'Other')` | 跟随 `#policy` | — |
 | `Manual`（手动选择） | `!name(regex: '<机场元信息>')` | select | — |
 | `Select`（选择代理） | `group('Prefer'?, 'Auto', <地区…>, 'Other', 'Manual')` | select | `Prefer` / `Auto` |
-| `AI` / `Netflix` / `Youtube` … | `group('Select', <地区…>, 'Other', 'Manual')` + `name(direct)` | select | `Select`（直连优先的服务为 `direct`） |
+| `AI` | `group('US'?, 'Select', <地区…>, 'Other', 'Manual')` + `name(direct)`（美国优先） | select | `US`（无美国节点时为 `Select`） |
+| `Netflix` / `Youtube` … | `group('Select', <地区…>, 'Other', 'Manual')` + `name(direct)` | select | `Select`（直连优先的服务为 `direct`） |
 | `Final`（默认分流） | `group('Select', <地区…>, 'Other', 'Manual')` + `name(direct)` | select | `direct` |
 
 要点：

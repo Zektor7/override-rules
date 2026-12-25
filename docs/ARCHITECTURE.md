@@ -136,7 +136,7 @@ flowchart TD
 
 这些分类维度相互独立，构建阶段通过组合它们来生成完整的代理组树。
 
-分类结果还会派生 `regionLayout`：通过 `threshold` 的地区数 ≥ 2 时为 `grouped`，为每个地区生成 `${地区}节点` 组，并保留「手动选择」组；不足 2 个时为 `flattened`，不生成任何地区组，`选择代理`、`自动选择`、`故障转移` 直接引用非落地节点（不含 Tailscale），同时不再生成与 `选择代理` 高度重合的「手动选择」组。服务组同样按 `regionLayout.groupedCountries` 判断目标地区组是否存在，避免引用已展平的地区组；展平模式下服务组的 `defaultProxies` / `defaultProxiesDirect` 也不再引用 `选择代理`，而是直接携带同一份展平节点来源。若存在「低倍率节点」组，「静态资源」组会将其置于候选首位，其余候选保持正常顺序。
+分类结果还会派生 `regionLayout`：通过 `threshold` 的地区数 ≥ 2 时为 `grouped`，为每个地区生成 `${地区}节点` 组，并保留「手动选择」组；不足 2 个时为 `flattened`，不生成任何地区组，`选择代理`、`自动选择`、`故障转移` 直接引用非落地节点（不含 Tailscale），同时不再生成与 `选择代理` 高度重合的「手动选择」组。服务组同样按 `regionLayout.groupedCountries` 判断目标地区组是否存在，避免引用已展平的地区组；展平模式下服务组的 `defaultProxies` / `defaultProxiesDirect` 也不再引用 `选择代理`，而是直接携带同一份展平节点来源。若存在「低倍率节点」组，「静态资源」组会将其置于候选首位，其余候选保持正常顺序；同理，若存在「美国节点」地区组，「AI服务」组会默认将其置于候选首位（美国优先，其余候选保持正常顺序）。
 
 ### Tailscale 集成
 
@@ -457,7 +457,7 @@ honk 内置条目，所以系统解析器不会再被用到）：
 | `proxy-groups` 候选列表（引用其他组） | honk 没有候选列表，成员只能靠 `filter` 命中：`name(regex: '…')` 按节点名筛、`group('Select', 'HK', …)` 嵌套引用其它组、`name(direct)` 收进直连。各组的嵌套候选与 mihomo 侧一一对应 |
 | 地区代理组 | `name(regex: '<中文国名>')`——节点名已由上游重命名脚本规范化，按国名匹配即可；**只要该地区有节点就建组**（不受 `threshold` 与「至少两个地区」约束） |
 | 未收录地区 / 无地区关键词的节点 | 归入 `Other`（未分类）组：`!name(regex: '<已知国名>') && !name(regex: '<机场元信息>')`，保证不被忽略，且 `Auto` 也会把它纳入候选 |
-| 服务代理组 | `group('Select', <各地地区组>, 'Manual')` + `name(direct)`；`policy: select`，默认成员取 mihomo 侧候选列表的第一个（直连优先的服务为 `direct`）；哔哩哔哩/巴哈姆特/TruthSocial 按 mihomo 侧的地区偏好给候选 |
+| 服务代理组 | `group('Select', <各地地区组>, 'Manual')` + `name(direct)`；`policy: select`，默认成员取 mihomo 侧候选列表的第一个（直连优先的服务为 `direct`）；哔哩哔哩/巴哈姆特/TruthSocial/AI服务按 mihomo 侧的地区偏好给候选（AI服务为美国优先，默认成员 `US`，无美国节点时回落 `Select`） |
 | 「手动选择」组 | honk 保留该组（`Manual`），它是**唯一持有全部节点**的组；`Auto` / `Select` / 服务组 / `Final` 都只引用它与地区组 |
 | 「故障转移」/「低倍率节点」组 | honk 侧**不生成**（`HONK_GROUP_NAMES` 置 `null`）：前者与 `Auto` 候选重复，后者只是节点属性，单独建组只会在面板上多出重复入口 |
 | `url-test` / `select` / `load-balance` | 分别对应 `min_moving_avg` / `select` / `loadbalance`；另有 `fallback`、`score`（Final 使用） |
