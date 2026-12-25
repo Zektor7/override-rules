@@ -37,6 +37,20 @@ function prioritizeLowCost(ctx: GroupBuildContext): ProxyGroupCandidate[] {
 	];
 }
 
+/**
+ * 将「美国」地区组移到候选列表最前，其余候选保持原有顺序。
+ *
+ * 主流 AI 服务（OpenAI、Claude、Gemini 等）对非美国出口的风控最严格，默认美国优先；
+ * 候选里没有「美国节点」地区组（展平模式或订阅无美国节点）时保持通用候选不变。
+ */
+function prioritizeUnitedStates(ctx: GroupBuildContext): ProxyGroupCandidate[] {
+	const unitedStates = countryGroupName(COUNTRY_KEYS.unitedStates);
+	const { defaultProxies } = ctx.lists;
+	if (!defaultProxies.includes(unitedStates)) return defaultProxies;
+
+	return [unitedStates, ...defaultProxies.filter((candidate) => candidate !== unitedStates)];
+}
+
 /** 服务代理组，按输出顺序排列。 */
 export const serviceGroups: ServiceGroupDef[] = [
 	{
@@ -47,7 +61,7 @@ export const serviceGroups: ServiceGroupDef[] = [
 	{
 		name: PROXY_GROUPS.AI_SERVICE,
 		icon: ICONS.aiService,
-		proxies: (ctx) => ctx.lists.defaultProxies,
+		proxies: prioritizeUnitedStates,
 	},
 	{
 		name: PROXY_GROUPS.CRYPTO,
