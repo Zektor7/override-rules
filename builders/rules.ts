@@ -83,6 +83,11 @@ export function buildRules({
 	// 拦截与定向分流规则不参与裁剪，始终置于列表前部
 	return [
 		!quicEnabled ? `AND,((DST-PORT,443),(NETWORK,UDP)),REJECT` : null,
+		// AdGuard 公共 DNS 固定走选择代理，保证本机 DNS 服务（如 OpenWrt dnsmasq）的上游可正常解析；
+		// IPv4 用注册块 94.140.14.0/23（覆盖 94.140.14.x 与 94.140.15.x，含默认服务器 94.140.15.15）
+		`DOMAIN-SUFFIX,adguard-dns.com,${PROXY_GROUPS.SELECT}`,
+		`IP-CIDR,94.140.14.0/23,${PROXY_GROUPS.SELECT},no-resolve`,
+		`IP-CIDR6,2a10:50c0::/32,${PROXY_GROUPS.SELECT},no-resolve`,
 		hasTailscale ? `IP-CIDR,100.64.0.0/10,${PROXY_GROUPS.TAILSCALE},no-resolve` : null,
 		hasTailscale ? `IP-CIDR,fd7a:115c:a1e0::/48,${PROXY_GROUPS.TAILSCALE},no-resolve` : null,
 		hasTailscale ? `DOMAIN-SUFFIX,ts.net,${PROXY_GROUPS.TAILSCALE}` : null,

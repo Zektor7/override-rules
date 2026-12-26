@@ -69,4 +69,25 @@ describe("buildRules", () => {
 				rules.indexOf("GEOSITE,category-ai-!cn,AI服务")
 		);
 	});
+
+	it("AdGuard DNS 规则默认保留且指向选择代理", () => {
+		const rules = buildRules({ quicEnabled: true, hasTailscale: false, adblockSource: 0 });
+		assert.ok(rules.includes("DOMAIN-SUFFIX,adguard-dns.com,选择代理"));
+		assert.ok(rules.includes("IP-CIDR,94.140.14.0/23,选择代理,no-resolve"));
+		assert.ok(rules.includes("IP-CIDR6,2a10:50c0::/32,选择代理,no-resolve"));
+		assert.ok(
+			rules.indexOf("IP-CIDR,94.140.14.0/23,选择代理,no-resolve") < rules.indexOf("GEOIP,cn,DIRECT")
+		);
+	});
+
+	it("AdGuard DNS 规则不参与 include/exclude 裁剪", () => {
+		const rules = buildRules({
+			quicEnabled: true,
+			hasTailscale: false,
+			adblockSource: 0,
+			includedRules: new Set(["PT"]),
+		});
+		assert.ok(rules.includes("IP-CIDR,94.140.14.0/23,选择代理,no-resolve"));
+		assert.ok(rules.includes("DOMAIN-SUFFIX,adguard-dns.com,选择代理"));
+	});
 });
