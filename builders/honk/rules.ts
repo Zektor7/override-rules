@@ -178,9 +178,11 @@ export function translateRule(rule: string, inlinedRuleSets: InlineRuleSetMap): 
 			return [`    domain(suffix: ${arg1}) -> ${honkTarget}`];
 		case "RULE-SET":
 			return translateRuleSet(arg1, honkTarget, inlinedRuleSets);
-		// IP-CIDR 目前只用于 Tailscale 定向分流；honk 无对应 outbound，整体忽略。
+		// dae 的 dip() 直接按 IP 段匹配（IPv4/IPv6 同语法，无需 no-resolve）；
+		// 目标在 honk 无对应 outbound 的规则（如 Tailscale）已在上方统一返回空。
 		case "IP-CIDR":
-			return [];
+		case "IP-CIDR6":
+			return [`    dip(${arg1}) -> ${honkTarget}`];
 		default:
 			return [];
 	}

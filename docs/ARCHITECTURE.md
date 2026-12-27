@@ -165,7 +165,7 @@ PT 不作为独立的布尔开关，而是与 `EHentai`/`Weibo` 完全同构的�
 
 **`include` / `exclude` 联动过滤**：过滤发生在最终组装阶段（`builders/config.ts`），链路为「规则 → 代理组 → 规则集」：
 
-1. `buildRules()` 按标识（规则集名、GEOSITE/GEOIP 键、`DOMAIN-SUFFIX` 域名）裁剪规则，基础规则（私有地址、CN 直连、`MATCH`）始终保留；QUIC 拦截与 Tailscale 定向分流规则不参与裁剪。
+1. `buildRules()` 按标识（规则集名、GEOSITE/GEOIP 键、`DOMAIN-SUFFIX` 域名）裁剪规则，基础规则（私有地址、CN 直连、`MATCH`）始终保留；QUIC 拦截、AdGuard DNS 上游定向分流与 Tailscale 定向分流规则不参与裁剪。
 2. 由裁剪后的规则反推被引用的代理组，剔除未使用的服务组；基础设施组（`选择代理`/`手动选择`/`自动选择`/`故障转移`/`Final`/`低倍率节点`/`前置代理`/`落地节点`/`GLOBAL`/`优先选择`/`Tailscale`）与地区组始终保留，否则选路体系会失去基石。
 3. 清理保留组候选列表里指向已删除组的悬空引用；列表被清空且未启用 `include-all` 时补入 `DIRECT`，与 `domain/proxy-group.ts` 的空组保护一致。
 4. `rule-providers` 只保留仍被 `RULE-SET` 引用的条目，避免客户端下载无用规则集。
@@ -470,6 +470,7 @@ honk 内置条目，所以系统解析器不会再被用到）：
 | 中文/含空格组名 | honk 只允许 `[A-Za-z0-9]`；`HONK_GROUP_NAMES` 一次性映射为 ASCII 名（`AI`、`Crypto`、`TruthSocial` 等） |
 | `GEOSITE,<code>,<group>` | `domain(geosite: <code>) -> <HonkGroup>`，保留 `@cn` 与 `!cn` 修饰符 |
 | `GEOIP,cn,DIRECT` | `dip(geoip: cn) && !dport(53, 853) -> direct(must)`，避免误伤 DNS/DoT |
+| `IP-CIDR` / `IP-CIDR6` | `dip(<cidr>) -> <HonkGroup>`（如 AdGuard DNS 段 → `Select`）；目标无 honk 对应组（如 Tailscale）时整条跳过 |
 | `RULE-SET,<key>` | 项目自维护的 `ruleset/*.list` 编译期内联为 `domain(full\|suffix\|keyword: …)`；`ADBlock` 近似为 `geosite: category-ads-all`，`GFWList` 近似为 `geosite: geolocation-!cn`；其他外部 rule-provider（`SogouInput` / `StaticResources` / `CDNResources`）以注释提示 |
 | `AdBlock` / `SogouInput` 代理组 | 不建组，路由层直接落到 `block` / `direct`，与 kenzok8 / qichiyuhub 模板一致 |
 | `MATCH,<group>` | `fallback: <HonkGroup>` |

@@ -78,6 +78,15 @@ describe("translateRule 单条翻译", () => {
 		assert.deepEqual(translateRule("IP-CIDR,100.64.0.0/10,Tailscale,no-resolve", EMPTY_INLINE), []);
 	});
 
+	it("IP-CIDR 与 IP-CIDR6 翻译为 dip() 规则", () => {
+		assert.deepEqual(translateRule("IP-CIDR,94.140.14.0/24,选择代理,no-resolve", EMPTY_INLINE), [
+			"    dip(94.140.14.0/24) -> Select",
+		]);
+		assert.deepEqual(translateRule("IP-CIDR6,2a10:50c0::/32,选择代理,no-resolve", EMPTY_INLINE), [
+			"    dip(2a10:50c0::/32) -> Select",
+		]);
+	});
+
 	it("AdBlock/SogouInput 目标降级为 block/direct 出口", () => {
 		assert.deepEqual(
 			translateRule(`DOMAIN-SUFFIX,ads.com,${PROXY_GROUPS.AD_BLOCK}`, EMPTY_INLINE),
