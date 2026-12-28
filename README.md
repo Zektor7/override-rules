@@ -83,7 +83,7 @@
 
 **社交媒体：** `telegram`、`twitter`、`Weibo`、`truthsocial.com`
 
-**通用服务：** `google`、`microsoft`、`apple`、`github`、`AdditionalGitHub`（补充 `k8s.io`、`pkg.dev`）、`xbox`、`category-ai-!cn`、`AIServices`、`AdditionalAIServices`（补充 `capy.ai`）、`category-cryptocurrency`、`category-finance`、`google-play@cn`、`microsoft@cn`
+**通用服务：** `google`、`microsoft`、`apple`、`github`、`AdditionalGitHub`（补充 `k8s.io`、`pkg.dev`）、`xbox`、`nintendo`（任天堂）、`category-ai-!cn`、`AIServices`、`AdditionalAIServices`（补充 `capy.ai`）、`category-cryptocurrency`、`category-finance`、`google-play@cn`、`microsoft@cn`
 
 > 注意：`AdditionalGitHub` / `AdditionalAIServices` 是独立于 `github` / `category-ai-!cn` 的标识——`include=github` 不会带上补充域名，`exclude=github` 也不会关掉它们；需要一起控制时请同时指定。
 
@@ -174,6 +174,8 @@ https://raw.githubusercontent.com/powerfullz/override-rules/refs/heads/preview/c
 [^fn1]: 来源：[我有特别的 Surge 配置和使用技巧](https://blog.skk.moe/post/i-have-my-unique-surge-setup/)
 
 **AI 服务**：默认美国优先。检测到「美国节点」地区组时，本组会自动将其置于候选首位，其余候选保持正常顺序——主流 AI 服务（OpenAI、Claude、Gemini 等）对非美国出口的风控最严格，美国节点的可用性最好。订阅中没有美国节点（或处于展平模式、不生成地区组）时，保持通用候选不变。
+
+**任天堂**：默认日本优先。检测到「日本节点」地区组时，本组会自动将其置于候选首位，其余候选保持正常顺序——Switch 的 eShop 内容与联机服务对日本出口最友好（国服玩家普遍持有日服账号）。订阅中没有日本节点（或处于展平模式、不生成地区组）时，保持通用候选不变。
 
 **搜狗输入**：默认放行，作用是避免搜狗输入法将你输入的每一个字符自动收集并通过`get.sogou.com/q`等域名回传。隐私担忧者可以将其设置为`REJECT`，开启后会影响搜狗输入法账号同步、词库更新、问题反馈，但语音输入等其他功能可以正常使用。
 
