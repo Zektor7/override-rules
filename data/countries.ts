@@ -24,6 +24,7 @@ export const COUNTRY_KEYS = {
 	hongKong: "香港",
 	taiwan: "台湾",
 	unitedStates: "美国",
+	japan: "日本",
 } as const;
 
 /**

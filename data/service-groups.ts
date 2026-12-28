@@ -51,6 +51,20 @@ function prioritizeUnitedStates(ctx: GroupBuildContext): ProxyGroupCandidate[] {
 	return [unitedStates, ...defaultProxies.filter((candidate) => candidate !== unitedStates)];
 }
 
+/**
+ * 将「日本」地区组移到候选列表最前，其余候选保持原有顺序。
+ *
+ * Switch 的 eShop 内容与联机服务对日本出口最友好（国服玩家普遍持有日服账号），
+ * 默认日本优先；候选里没有「日本节点」地区组（展平模式或订阅无日本节点）时保持通用候选不变。
+ */
+function prioritizeJapan(ctx: GroupBuildContext): ProxyGroupCandidate[] {
+	const japan = countryGroupName(COUNTRY_KEYS.japan);
+	const { defaultProxies } = ctx.lists;
+	if (!defaultProxies.includes(japan)) return defaultProxies;
+
+	return [japan, ...defaultProxies.filter((candidate) => candidate !== japan)];
+}
+
 /** 服务代理组，按输出顺序排列。 */
 export const serviceGroups: ServiceGroupDef[] = [
 	{
@@ -92,6 +106,11 @@ export const serviceGroups: ServiceGroupDef[] = [
 		name: PROXY_GROUPS.XBOX,
 		icon: ICONS.xbox,
 		proxies: (ctx) => ctx.lists.defaultProxies,
+	},
+	{
+		name: PROXY_GROUPS.NINTENDO_SWITCH,
+		icon: ICONS.nintendo,
+		proxies: prioritizeJapan,
 	},
 	{
 		name: PROXY_GROUPS.GITHUB,

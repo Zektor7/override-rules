@@ -70,6 +70,11 @@ describe("buildRules", () => {
 		);
 	});
 
+	it("任天堂分组引用 GEOSITE,nintendo", () => {
+		const rules = buildRules({ quicEnabled: true, hasTailscale: false, adblockSource: 0 });
+		assert.ok(rules.includes("GEOSITE,nintendo,任天堂"));
+	});
+
 	it("AdGuard DNS 规则默认保留且指向选择代理", () => {
 		const rules = buildRules({ quicEnabled: true, hasTailscale: false, adblockSource: 0 });
 		assert.ok(rules.includes("DOMAIN-SUFFIX,adguard-dns.com,选择代理"));

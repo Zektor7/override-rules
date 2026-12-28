@@ -45,6 +45,7 @@ export const HONK_GROUP_NAMES: Record<keyof typeof PROXY_GROUPS, string | null> 
 	BILIBILI: "Bilibili",
 	BAHAMUT: "Bahamut",
 	XBOX: "Xbox",
+	NINTENDO_SWITCH: "Nintendo",
 	// honk 没有 tailscale outbound；相关分流规则与组都不生成。
 	TAILSCALE: null,
 	GITHUB: "Github",
@@ -204,6 +205,17 @@ export function honkServiceCandidates(
 						tags: unique([unitedStates, ...baseTags]),
 						includeDirect: true,
 						defaultTag: unitedStates,
+					}
+				: { tags: unique(baseTags), includeDirect: true, defaultTag: selectTag };
+		}
+		case PROXY_GROUPS.NINTENDO_SWITCH: {
+			// 与 mihomo 侧一致：日本地区组排候选首位（Switch 日服生态），其余候选保持原有顺序。
+			const japan = tagOf(COUNTRY_KEYS.japan);
+			return japan
+				? {
+						tags: unique([japan, ...baseTags]),
+						includeDirect: true,
+						defaultTag: japan,
 					}
 				: { tags: unique(baseTags), includeDirect: true, defaultTag: selectTag };
 		}

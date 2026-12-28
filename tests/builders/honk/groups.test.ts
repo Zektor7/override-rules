@@ -299,6 +299,11 @@ describe("服务组的 honk 嵌套组语义", () => {
 			"group('US', 'Select', 'Manual')"
 		);
 		assert.equal(specs.find((s) => s.name === "TruthSocial")?.defaultValue, "US");
+		assert.equal(
+			firstFilter(specs.find((s) => s.name === "Nintendo")),
+			"group('JP', 'Select', 'HK', 'TW', 'US', 'Manual')"
+		);
+		assert.equal(specs.find((s) => s.name === "Nintendo")?.defaultValue, "JP");
 	});
 
 	it("静态资源组与其它服务组候选一致（低倍率组已移除）", () => {
@@ -472,7 +477,7 @@ describe("buildHonkGroups 文本渲染", () => {
 
 	it("服务组沿用 PROXY_GROUPS 中除已置空之外的每一条映射", () => {
 		const text = buildHonkGroups(build()).join("\n");
-		for (const name of ["AI", "Crypto", "Finance", "Apple", "Google", "Microsoft"]) {
+		for (const name of ["AI", "Crypto", "Finance", "Apple", "Google", "Microsoft", "Nintendo"]) {
 			assert.match(text, new RegExp(`    ${name} \\{`));
 		}
 		// PROXY_GROUPS.AD_BLOCK 已置为 null，不应出现在组块中

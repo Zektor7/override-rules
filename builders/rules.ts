@@ -57,6 +57,7 @@ export function buildRules({
 		`GEOSITE,telegram,${PROXY_GROUPS.TELEGRAM}`,
 		`GEOIP,telegram,${PROXY_GROUPS.TELEGRAM},no-resolve`,
 		`GEOSITE,xbox,${PROXY_GROUPS.XBOX}`,
+		`GEOSITE,nintendo,${PROXY_GROUPS.NINTENDO_SWITCH}`,
 		ruleSet("AdditionalGitHub", PROXY_GROUPS.GITHUB),
 		`GEOSITE,github,${PROXY_GROUPS.GITHUB}`,
 		`GEOSITE,netflix,${PROXY_GROUPS.NETFLIX}`,
