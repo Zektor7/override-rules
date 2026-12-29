@@ -281,6 +281,35 @@ describe("assembleConfig", () => {
 		]);
 	});
 
+	it("有日本地区时任天堂组把日本组排在候选首位", () => {
+		const result = run(
+			{},
+			{
+				proxies: [{ name: "香港01" }, { name: "香港02" }, { name: "日本01" }, { name: "日本02" }],
+			}
+		);
+
+		assert.deepEqual(group(result, PROXY_GROUPS.NINTENDO_SWITCH)?.proxies, [
+			"日本节点",
+			"选择代理",
+			"香港节点",
+			"手动选择",
+			"DIRECT",
+		]);
+	});
+
+	it("没有日本地区时任天堂组候选保持通用顺序", () => {
+		const result = run({}, CONFIG);
+
+		assert.deepEqual(group(result, PROXY_GROUPS.NINTENDO_SWITCH)?.proxies, [
+			"选择代理",
+			"香港节点",
+			"美国节点",
+			"手动选择",
+			"DIRECT",
+		]);
+	});
+
 	it("regex=true 时手动选择组使用 include-all，不枚举节点名称", () => {
 		const result = run({ regex: "true" }, CONFIG);
 		const manual = (result["proxy-groups"] ?? []).find(

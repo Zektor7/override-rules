@@ -33,6 +33,7 @@ export const ICONS = {
 	google: `${MINI}/Google.png`,
 	microsoft: `${SELF}/Microsoft_Copilot.png`,
 	xbox: `${QURE}/Xbox.png`,
+	nintendo: `${QURE}/Nintendo.png`,
 	github: `${QURE}/GitHub.png`,
 	bilibili: `${QURE}/bilibili.png`,
 	bahamut: `${QURE}/Bahamut.png`,

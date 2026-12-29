@@ -59,6 +59,13 @@ describe("translateRule 单条翻译", () => {
 		]);
 	});
 
+	it("GEOSITE,nintendo 转成 domain(geosite: nintendo) -> Nintendo", () => {
+		assert.deepEqual(
+			translateRule(`GEOSITE,nintendo,${PROXY_GROUPS.NINTENDO_SWITCH}`, EMPTY_INLINE),
+			["    domain(geosite: nintendo) -> Nintendo"]
+		);
+	});
+
 	it("DOMAIN-SUFFIX 转成 domain(suffix: ...) -> 目标组", () => {
 		assert.deepEqual(
 			translateRule(`DOMAIN-SUFFIX,truthsocial.com,${PROXY_GROUPS.TRUTH_SOCIAL}`, EMPTY_INLINE),

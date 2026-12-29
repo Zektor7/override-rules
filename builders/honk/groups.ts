@@ -55,6 +55,7 @@ const ICON_BY_PROXY_KEY: Partial<Record<keyof typeof PROXY_GROUPS, string>> = {
 	BILIBILI: ICONS.bilibili,
 	BAHAMUT: ICONS.bahamut,
 	XBOX: ICONS.xbox,
+	NINTENDO_SWITCH: ICONS.nintendo,
 	GITHUB: ICONS.github,
 	YOUTUBE: ICONS.youtube,
 	NETFLIX: ICONS.netflix,
