@@ -36,6 +36,8 @@ export function buildTunConfig(
 		// hijack（AutoRoute 且非 darwin），进而改写 systemd-resolved/系统 DNS 注册。
 		"dns-hijack": dnsEnabled ? ["any:53"] : [],
 		...(!dnsEnabled && { "dns-mode": "disabled" as const }),
-		mtu: 9000,
+		// 1500 为以太网常规 MTU：内核默认的 9000 在部分链路/客户端上会因
+		// 路径 MTU 黑洞导致大包丢失、部分服务不可用，显式写回常规值。
+		mtu: 1500,
 	};
 }
